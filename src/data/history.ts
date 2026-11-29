@@ -99,6 +99,8 @@ export const EDITIONS: Edition[] = [
   },
 ];
 
+export const CURRENT_EDITION = EDITIONS[EDITIONS.length - 1];
+
 export function editionImage(edition: Edition, theme: 'dark' | 'light' = 'dark') {
   const suffix = theme === 'light' && edition.light ? '-light' : '';
   return `/assets/history/${edition.slug}${suffix}.webp`;

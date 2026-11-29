@@ -128,8 +128,19 @@ test('history editions stay in sync with their shipped snapshots', () => {
 test('build artifacts (when dist exists)', { skip: !existsSync(join(root, 'dist/index.html')) }, () => {
   const dist = (path) => readFileSync(join(root, 'dist', path), 'utf8');
   assert.equal(dist('404.html'), dist('404/index.html'));
-  for (const name of ['index', 'links', 'projects']) {
-    assert.ok(existsSync(join(root, `dist/og/${name}.png`)), `missing OG card: ${name}`);
+  for (const [page, card] of [
+    ['index.html', 'index'],
+    ['links/index.html', 'links'],
+    ['projects/index.html', 'projects'],
+    ['website/index.html', 'website'],
+    ['extras/index.html', 'extras'],
+    ['404.html', '404'],
+  ]) {
+    const png = readFileSync(join(root, 'dist', 'og', `${card}.png`));
+    assert.equal(png.toString('ascii', 12, 16), 'IHDR', `invalid PNG for ${card}`);
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+    assert.ok(dist(page).includes(`property="og:image" content="https://yungsamd17.github.io/og/${card}.png"`), page);
+    assert.ok(dist(page).includes('name="twitter:card" content="summary_large_image"'), page);
   }
 
   const website = dist('website/index.html');

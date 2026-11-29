@@ -17,10 +17,14 @@ const ogSlug: Record<string, string> = {
   '/': 'index',
   '/projects': 'projects',
   '/links': 'links',
+  '/website': 'website',
+  '/extras': 'extras',
+  '/404': '404',
+  '/404.html': '404',
 };
 const pathnameKey = Astro.url.pathname.replace(/\/$/, '') || '/';
-const hasOgCard = pathnameKey in ogSlug;
-const ogImage = new URL(hasOgCard ? `/og/${ogSlug[pathnameKey]}.png` : '/assets/icon-512.png', site);
+const card = ogSlug[pathnameKey];
+const ogImage = new URL(card ? `/og/${card}.png` : '/assets/icon-512.png', site);
 const sameAs = [
   ...new Set([
     ...SOCIALS.map((s) => s.href),
@@ -59,7 +63,7 @@ const personSchema = {
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />
 <meta property="og:image" content={ogImage} />
-<meta name="twitter:card" content={hasOgCard ? 'summary_large_image' : 'summary'} />
+<meta name="twitter:card" content={card ? 'summary_large_image' : 'summary'} />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={ogImage} />
