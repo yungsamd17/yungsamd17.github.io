@@ -29,6 +29,14 @@ export function changelogExcerpt(description: LocalizedText): LocalizedText {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-11-29',
+    title: { en: 'Slovak labels and project star alignment', sk: 'Slovenské popisy a zarovnanie hviezdičiek' },
+    description: {
+      en: 'Accessibility labels follow the selected language. Star icons align better with their counts on Projects.',
+      sk: 'Popisy pre čítačky sledujú zvolený jazyk. Ikony hviezdičiek sú lepšie zarovnané s počtami pri projektoch.',
+    },
+  },
+  {
+    date: '2026-11-29',
     title: { en: 'A simpler downloader', sk: 'Jednoduchšie sťahovanie' },
     description: {
       en: 'The English-only downloader uses a fixed dark theme, handles one file at a time and lets you verify saved files or retry downloads.',
