@@ -5,9 +5,15 @@ window.DownloadApi = {
         url: arg => arg.startsWith("https://") || arg.startsWith("http://") ? arg : `https://raw.githubusercontent.com/yungsamd17/BetterDiscordAddons/main/${arg}`
     },
 
-    validate: url =>
-        /^https?:\/\//i.test(url) &&
-        (url.indexOf("raw.githubusercontent.com") !== -1 || url.indexOf("github.io") !== -1),
+    validate: url => {
+        try {
+            const { protocol, hostname } = new URL(url);
+            return (protocol === "https:" || protocol === "http:") &&
+                (hostname === "raw.githubusercontent.com" || hostname === "github.io" || hostname.endsWith(".github.io"));
+        } catch {
+            return false;
+        }
+    },
 
     getUrl: search => {
         const match = /[?&](plugin|theme|url)=([^?&]+)/.exec(search);
@@ -18,6 +24,7 @@ window.DownloadApi = {
         if (!window.DownloadApi.validate(url)) return { state: "error" };
         try {
             const response = await fetch(url);
+            if (!window.DownloadApi.validate(response.url)) return { state: "error" };
             if (response.status === 200) return { state: "ready", file: await response.blob() };
             return { state: response.status === 404 ? "notfound" : "error" };
         } catch {

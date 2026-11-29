@@ -3,9 +3,39 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { runInNewContext } from 'node:vm';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (path) => readFileSync(join(root, path), 'utf8');
+
+test('downloader restricts both the request and the final file URL', async () => {
+  const window = {};
+  const file = new Blob(['example']);
+  const requests = [];
+  let responseUrl;
+  runInNewContext(read('public/downloader/downloader.js'), {
+    window,
+    URL,
+    fetch: async (url) => {
+      requests.push(url);
+      return { url: responseUrl ?? url, status: 200, blob: async () => file };
+    },
+  });
+
+  const { getUrl, prepare, validate } = window.DownloadApi;
+  assert.equal(validate('invalid URL'), false);
+  assert.equal(validate('https://example.invalid/file'), false);
+  assert.equal((await prepare('https://example.invalid/file')).state, 'error');
+  assert.equal(requests.length, 0);
+
+  for (const url of [getUrl('?plugin=Example'), getUrl('?theme=Example'), 'https://example.github.io/file']) {
+    const result = await prepare(url);
+    assert.equal(result.state, 'ready', url);
+    assert.equal(result.file, file, url);
+  }
+  responseUrl = 'https://example.invalid/file';
+  assert.equal((await prepare('https://example.github.io/file')).state, 'error');
+});
 
 function localeKeys(source, locale) {
   const marker = `${locale}: {`;
