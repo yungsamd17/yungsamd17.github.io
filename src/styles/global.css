@@ -660,9 +660,6 @@ html[data-pageglow="off"] body {
 
 .extras-title {
   margin: 0 0 8px;
-  font-size: clamp(1.4rem, 5vw, 1.75rem);
-  letter-spacing: -.03em;
-  color: var(--hi);
 }
 
 .extras-lede {
@@ -1359,7 +1356,9 @@ h1 {
 /* ── projects page ── */
 .proj-hero { margin-bottom: 32px; }
 
-.proj-hero h1 {
+.proj-hero h1,
+.links-header h1,
+.extras-title {
   font-size: clamp(1.7rem, 5vw, 2.1rem);
   letter-spacing: -.035em;
 }
@@ -1601,11 +1600,6 @@ h1 {
 }
 
 .links-header { margin-bottom: 26px; }
-
-.links-header h1 {
-  font-size: 1.4rem;
-  letter-spacing: -.02em;
-}
 
 /* the links page keeps its handle + intro even though the home hero hides it */
 .links-header .handle {
