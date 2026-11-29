@@ -23,18 +23,12 @@ export type Locale = 'en' | 'sk';
 
 export type LocalizedText = Record<Locale, string>;
 
-export interface Social {
-  label: string;
-  href: string;
-  icon: IconName;
-}
-
-export const SOCIALS: Social[] = [
-  { label: 'GitHub', href: 'https://github.com/yungsamd17', icon: 'github' },
-  { label: 'X/Twitter', href: 'https://x.com/yungsamd17', icon: 'x' },
-  { label: 'Twitch', href: 'https://twitch.tv/yungsamd17', icon: 'twitch' },
-  { label: 'Discord', href: 'https://discord.com/users/402083911053869056', icon: 'discord' },
-];
+export const SOCIALS = [
+  { label: 'GitHub', href: 'https://github.com/yungsamd17' },
+  { label: 'X/Twitter', href: 'https://x.com/yungsamd17' },
+  { label: 'Twitch', href: 'https://twitch.tv/yungsamd17' },
+  { label: 'Discord', href: 'https://discord.com/users/402083911053869056' },
+] as const;
 
 export interface FeaturedLink {
   title: string;

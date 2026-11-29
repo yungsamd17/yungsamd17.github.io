@@ -137,7 +137,7 @@ Shared site content lives in **`src/data/site.ts`**:
 
 - `SITE` — name, handle, email, birth date
 - `SITE_PAGES` — main page routes and their label keys in `src/i18n/ui.ts`
-- `SOCIALS` — home page social icons
+- `SOCIALS` — home page social links
 - `FEATURED` — featured project cards on home, each with a `projectIcon` path
 - `PROJECTS` — cards on `/projects`
 - `LINKS` — rows on `/links`
@@ -173,13 +173,13 @@ Tokens live in `src/styles/global.css` and are mapped into Tailwind via `@theme 
 | `--dim` | `#2a2a3080` | `#fafafa80` | Card backgrounds |
 | `--item` | `#a0a0a8` | `#4a4a4a` | Link/text items |
 
-Layout classes include `.page`, `.link-list`, `.featured-link`, `.nav-btn`, `.proj-item` and `.about-text`, plus the radial gradient body background and the 720px centred column.
+Layout classes include `.page`, `.link-list`, `.featured-link`, `.proj-item` and `.about-text`. The page uses a 720px centred column with an optional radial glow.
 
 App-like viewport behavior: `html` gets a definite height and `body` uses `min-height: 100dvh`, so pages fit the visible screen exactly (no browser-toolbar overflow) and only scroll when content genuinely exceeds it.
 
 ### Card-based layout
 
-The card-based design is the only layout. There is no layout switch, no `data-redesign` attribute and no classic v1 styles in `global.css` — what ships is what renders, from the first paint onward. Features include the card glow, project star counts, contribution calendar, two-column links grid, centered links hero.
+The card-based layout includes project glows and star counts, a contribution calendar, a two-column home links grid and a centred hero on the Links page.
 
 ---
 
@@ -298,7 +298,7 @@ The home page renders a GitHub contribution calendar.
 
 - **Build time:** `src/components/Contributions.astro` calls `fetchContributions()` in `src/lib/contributions.ts`, which reads the public [jogruber mirror](https://github-contributions-api.jogruber.de) (`?y=last` = the rolling year ending today). No token needed. If the request fails the section is simply left out of the page.
 - **Fingerprint:** `contributionSignature()` hashes the dates, counts and levels, so a changed calendar is detectable.
-- **Caching:** `localStorage['contrib-cache']` stores `{ at, sig }` per calendar key (`home`) with a 10-minute TTL. A matching fingerprint renders the cells instantly; only new data animates in. The client refreshes the calendar in the background when the cache is stale, and falls back to the stale copy if the network fails.
+- **Caching:** `localStorage['contrib-cache']` stores the last calendar fingerprint. A match reveals the cells immediately. The browser always requests fresh data in the background and keeps the build-time calendar if the request fails.
 - **Tooltip:** one shared, viewport-anchored tooltip (`[data-contrib-tip]`) glides between dates instead of jumping.
 - **Sizing:** squares and gaps scale with the site’s base font size. The calendar clips older weeks at the left edge as space narrows, keeping month labels aligned with their columns.
 - **Cell states:** empty cells use the link-card colour, past empty cells are darker, tomorrow is dimmed and non-interactive, and later days are hidden.
@@ -421,12 +421,12 @@ Recommended commit message format for this project:
 
 ### Examples:
 ```
-feat: add dark mode toggle
-fix: correct translation typo in Slovak about text
-style: update project card hover effects
-refactor: remove unused theme code
-docs: add documentation for language system
-chore: bump astro to latest
+feat(site): add dark mode toggle
+fix(i18n): correct slovak about text
+style(pages): update project card hover effects
+refactor(site): remove unused theme code
+docs(site): document language selection
+chore(site): update astro
 ```
 
 ---

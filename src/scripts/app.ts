@@ -37,13 +37,7 @@ function resolveTheme(mode: ThemeMode): 'light' | 'dark' {
   return systemPrefersDark() ? 'dark' : 'light';
 }
 
-/* ── theme switch transition ──
-   Picked on /extras and stored per device. "fade" is a short-lived CSS
-   transition shared by every element; "crossfade" and "circle" hand the whole
-   page to the browser's View Transitions API, which snapshots it and
-   animates one image — so every component, text run and card changes at the
-   exact same instant. Anything the browser cannot animate (no VT support,
-   reduced motion) falls back to an instant swap instead of a half-done one. */
+// Fade uses CSS transitions. Crossfade and circle use View Transitions when available.
 
 type ThemeTransition = 'none' | 'fade' | 'crossfade' | 'circle';
 type ThemeViewTransition = { finished: Promise<void> };
@@ -653,8 +647,7 @@ function updateContribDayVisibility() {
 async function refreshContributions(grid: HTMLElement, key: string, currentSig: string) {
   if (grid.dataset.contribFetching) return;
   grid.dataset.contribFetching = 'true';
-  const year = key.startsWith('year-') ? key.slice(5) : 'last';
-  const data = await fetchContributions(SITE.handle, year);
+  const data = await fetchContributions(SITE.handle);
   delete grid.dataset.contribFetching;
   if (!data) return;
 
@@ -867,8 +860,8 @@ const TAGLINE_FADE_MS = 480;
 
 let taglineIndex = 0;
 let taglineAnimate = false;
-let taglineInterval: ReturnType<typeof setTimeout> | undefined;
-let taglineFadeTimer: ReturnType<typeof setTimeout> | undefined;
+let taglineInterval: number | undefined;
+let taglineFadeTimer: number | undefined;
 let firstRotation = true;
 
 function updateTagline() {
@@ -888,23 +881,20 @@ function updateTagline() {
 }
 
 function startTaglineRotation() {
-  clearInterval(taglineInterval as any);
-  clearTimeout(taglineInterval as any);
-  clearInterval(taglineFadeTimer as any);
-  clearTimeout(taglineFadeTimer as any);
+  window.clearTimeout(taglineInterval);
+  window.clearTimeout(taglineFadeTimer);
   taglineFadeTimer = undefined;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (firstRotation && !reduce) {
-    taglineFadeTimer = setTimeout(() => {
+    taglineFadeTimer = window.setTimeout(() => {
       const el = document.querySelector<HTMLElement>('[data-tagline]');
       if (!el) return;
       el.style.opacity = '1';
       el.classList.remove('tagline-animate');
       el.classList.add('tagline-fadeout');
     }, TAGLINE_INTERVAL_MS - TAGLINE_FADE_MS);
-    taglineInterval = setTimeout(() => {
-      clearInterval(taglineFadeTimer as any);
-      clearTimeout(taglineFadeTimer as any);
+    taglineInterval = window.setTimeout(() => {
+      window.clearTimeout(taglineFadeTimer);
       taglineFadeTimer = undefined;
       const el = document.querySelector<HTMLElement>('[data-tagline]');
       if (el) {
@@ -918,11 +908,11 @@ function startTaglineRotation() {
       startTaglineRotation();
     }, TAGLINE_INTERVAL_MS);
   } else {
-    taglineInterval = setInterval(() => {
+    taglineInterval = window.setInterval(() => {
       taglineIndex = (taglineIndex + 1) % 2;
       taglineAnimate = true;
       updateTagline();
-    }, TAGLINE_INTERVAL_MS) as any;
+    }, TAGLINE_INTERVAL_MS);
   }
 }
 
@@ -1157,11 +1147,9 @@ document.addEventListener('astro:before-swap', (event) => {
   clearTimeout(langSwitchTimer);
   langSwitchTimer = undefined;
   document.documentElement.classList.remove('lang-switching');
-  clearInterval(taglineInterval as any);
-  clearTimeout(taglineInterval as any);
+  window.clearTimeout(taglineInterval);
   taglineInterval = undefined;
-  clearInterval(taglineFadeTimer as any);
-  clearTimeout(taglineFadeTimer as any);
+  window.clearTimeout(taglineFadeTimer);
   taglineFadeTimer = undefined;
   clearTimeout(toastTimer);
   toastTimer = undefined;

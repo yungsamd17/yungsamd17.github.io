@@ -33,9 +33,6 @@ const digits = ['4', '0', '4'];
   </div>
 
   <script>
-    // A dead end deserves a toy: the digits are real buttons, so three
-    // presses scatter them off the row for keyboard and pointer users alike.
-    // The home link is still the real way out.
     const stage = document.querySelector<HTMLElement>('[data-nf-stage]');
     const joke = document.querySelector<HTMLElement>('[data-nf-joke]');
 
@@ -51,24 +48,17 @@ const digits = ['4', '0', '4'];
       const scatter = () => {
         clearTimeout(resetTimer);
         clearTimeout(returnTimer);
-        // Any digit still mid-pop just gives up its pop here: the scatter is
-        // its own animation, which outranks the pop and always starts from the
-        // top, so nothing has to finish playing first.
         digits.forEach((digit) => digit.classList.remove('is-pop'));
         digits.forEach((digit) => {
           // keep the sideways travel inside the page so nothing can extend the
           // document sideways (the container clips as a hard guarantee)
           digit.style.setProperty('--dx', `${Math.round((Math.random() * 2 - 1) * 130)}px`);
-          // up and away: the space above the numbers is empty, so the pieces
-          // never tumble across the title, the text or the home link
           digit.style.setProperty('--dy', `${Math.round(-80 - Math.random() * 90)}px`);
           digit.style.setProperty('--rot', `${Math.round((Math.random() * 2 - 1) * 120)}deg`);
         });
         stage.classList.remove('is-returning');
         stage.classList.add('is-scattered');
         revealJoke();
-        // put the numbers back after a beat so the page heals itself, then
-        // drop the return animation so hover and clicks work again
         resetTimer = setTimeout(() => {
           stage.classList.remove('is-scattered');
           stage.classList.add('is-returning');

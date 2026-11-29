@@ -75,12 +75,9 @@ export function contributionSignature(data: ContributionsData): string {
  * contribution graph so no token is needed. Any failure returns null and the
  * section is simply left out of the page (build) or left untouched (client).
  */
-export async function fetchContributions(
-  handle: string,
-  year: string | number = 'last'
-): Promise<ContributionsData | null> {
+export async function fetchContributions(handle: string): Promise<ContributionsData | null> {
   try {
-    const res = await fetch(`https://github-contributions-api.jogruber.de/v4/${handle}?y=${year}`, {
+    const res = await fetch(`https://github-contributions-api.jogruber.de/v4/${handle}?y=last`, {
       signal: AbortSignal.timeout(8000),
       headers: { Accept: 'application/json' },
       // Always ask the mirror for today's numbers; an HTTP-cached response
