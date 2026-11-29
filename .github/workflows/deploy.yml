@@ -24,6 +24,8 @@ jobs:
         uses: withastro/action@v3
         with:
           node-version: 22
+      - name: Run site tests
+        run: npm test
 
   deploy:
     needs: build

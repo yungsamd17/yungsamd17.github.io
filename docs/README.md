@@ -36,7 +36,7 @@ Documentation for [yungsamd17.github.io](https://yungsamd17.github.io) - Sam's p
 | [Tailwind CSS 4](https://tailwindcss.com) | Utility-first styling with `@theme` tokens |
 | [TypeScript](https://www.typescriptlang.org) | Strict typing across data, i18n and scripts |
 | [@fontsource-variable/inter](https://fontsource.org/fonts/inter) | Self-hosted Inter, no font CDN |
-| [GitHub Actions](https://github.com/features/actions) | Build and deploy on pushes to `main` |
+| [GitHub Actions](https://github.com/features/actions) | Build, test, and deploy on pushes to `main` |
 
 ---
 
@@ -94,13 +94,13 @@ yungsamd17.github.io/
 │   │   ├── history/            # Redirects for the former timeline URLs
 │   │   └── og/[slug].png.ts    # Dynamic 1200×630 OG share cards (sharp)
 │   ├── scripts/
-│   │   └── app.ts              # Client JS: theme, lang, toasts, age
+│   │   └── app.ts              # Client JS: navigation, settings, and live GitHub data
 │   └── styles/
 │       └── global.css          # Design tokens, layout, components and motion
 ├── docs/                    # This documentation
+├── tests/site.test.mjs      # Source and build regression checks
 └── .github/
-    ├── FUNDING.yml
-    └── workflows/deploy.yml # Build & deploy to GitHub Pages
+    └── workflows/deploy.yml # Build, test, and deploy to GitHub Pages
 ```
 
 ---
@@ -398,7 +398,7 @@ Project icons live in `public/projects/` as SVG (small and crisp at any size).
 
 Automatic via **`.github/workflows/deploy.yml`** (official `withastro/action`):
 
-1. Push to `main` → site builds and deploys
+1. Push to `main` to build the site and run `npm test` against the source and generated pages. GitHub Pages deploys only after the tests pass.
 2. Manual runs possible via **Actions → Deploy to GitHub Pages → Run workflow**
 3. One-time setup: repo **Settings → Pages → Source → GitHub Actions**
 

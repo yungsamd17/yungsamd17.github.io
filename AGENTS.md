@@ -6,7 +6,7 @@ Sam (@yungsamd17) maintains [this personal site](https://yungsamd17.github.io) w
 
 - Use Node.js 22 or newer. Run `npm install`, then `npm run dev` (port 4321).
 - Run `npm test` for regression checks. Run `npm run build` first when you need to verify generated output, since those checks require `dist/`. Use `npm run preview` to inspect the production build.
-- Prefer local builds and tests to conserve GitHub Actions minutes. Every push to `main` triggers a live GitHub Pages deployment via `.github/workflows/deploy.yml`.
+- Prefer local builds and tests to conserve GitHub Actions minutes. Every push to `main` builds and tests the site before a GitHub Pages deployment via `.github/workflows/deploy.yml`.
 
 ## Site conventions
 
