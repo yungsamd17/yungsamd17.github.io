@@ -1,43 +1,51 @@
 ---
+import Localized from './Localized.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import LangToggle from './LangToggle.astro';
-import { SITE } from '../data/site';
-import { t, type UIKey } from '../i18n/ui';
+import { SITE, SITE_PAGES } from '../data/site';
 
-interface Props {
-  crumbKey?: UIKey;
-}
-
-const { crumbKey } = Astro.props;
-const crumbEn = crumbKey ? t(crumbKey, 'en') : '';
-const crumbSk = crumbKey ? t(crumbKey, 'sk') : '';
+const path = Astro.url.pathname.replace(/\/+$/, '') + '/';
+const currentPage = SITE_PAGES.find((page) => page.href === path);
+const isNotFound = path === '/404/' || path === '/404.html/';
+const crumb = path === '/' ? null : currentPage?.label ?? (isNotFound ? 'crumbNotFound' : null);
 ---
 
 <div class="rd-toolbar">
   <nav class="rd-crumb" aria-label="Breadcrumb">
     <ol>
-      <li>
-        {
-          crumbKey ? (
-            <a href="/">{SITE.handle}</a>
-          ) : (
-            <span aria-current="page">{SITE.handle}</span>
-          )
-        }
+      {crumb && (
+        <>
+          <li><a class="rd-crumb-home" href="/">{SITE.handle}</a></li>
+          <li class="rd-crumb-sep" aria-hidden="true">/</li>
+        </>
+      )}
+      <li class="crumb-menu">
+        <button
+          type="button"
+          id="site-page-toggle"
+          class="rd-crumb-current"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-controls="site-page-menu"
+          aria-current="page"
+        >
+          <span class="rd-crumb-label">{crumb ? <Localized text={crumb} /> : SITE.handle}</span>
+          <span class="sr-only"><Localized text="navChoosePage" /></span>
+        </button>
+        <div id="site-page-menu" class="menu-panel" role="menu" aria-labelledby="site-page-toggle">
+          {SITE_PAGES.map((page) => (
+            <a
+              class="menu-item"
+              href={page.href}
+              role="menuitem"
+              tabindex="-1"
+              aria-current={page === currentPage ? 'page' : undefined}
+            >
+              <Localized text={page.label} />
+            </a>
+          ))}
+        </div>
       </li>
-      {
-        crumbKey && (
-          <>
-            <li class="rd-crumb-sep" aria-hidden="true">
-              /
-            </li>
-            <li class="rd-crumb-current" aria-current="page">
-              <span data-lang="en">{crumbEn}</span>
-              <span data-lang="sk">{crumbSk}</span>
-            </li>
-          </>
-        )
-      }
     </ol>
   </nav>
 

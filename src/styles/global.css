@@ -311,19 +311,15 @@ html.lang-switching .links-container {
   border: none;
   color: var(--item);
   cursor: pointer;
-  width: 24px;
-  height: 24px;
+  width: var(--toolbar-control-size);
+  height: var(--toolbar-control-size);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0;
-  transition: color .15s;
+  border-radius: 5px;
+  transition: color .15s, background-color .15s;
 }
-
-.theme-toggle:hover,
-.theme-toggle:active,
-.lang-toggle:hover,
-.lang-toggle:active { color: var(--hi); }
 
 .theme-icon {
   display: none;
@@ -335,6 +331,19 @@ html[data-theme-mode="light"] .theme-icon-light { display: grid; }
 html[data-theme-mode="dark"] .theme-icon-dark { display: grid; }
 
 /* ── dropdown menus ── */
+.rd-toolbar {
+  --toolbar-control-size: 24px;
+  --toolbar-highlight: color-mix(in oklab, var(--hi) 8%, transparent);
+  --toolbar-press: color-mix(in oklab, var(--hi) 14%, transparent);
+  --menu-surface: var(--bg);
+  --menu-shadow: 0 8px 24px rgb(0 0 0 / .25);
+}
+
+[data-theme="light"] .rd-toolbar {
+  --menu-surface: #f7f7f9;
+  --menu-shadow: 0 8px 24px rgb(0 0 0 / .14);
+}
+
 .theme-menu,
 .lang-menu {
   position: relative;
@@ -348,9 +357,9 @@ html[data-theme-mode="dark"] .theme-icon-dark { display: grid; }
   width: 128px;
   padding: 4px;
   border-radius: 8px;
-  background: var(--bg);
+  background: var(--menu-surface);
   border: 1px solid var(--lo);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+  box-shadow: var(--menu-shadow);
   display: none;
   z-index: 999;
 }
@@ -375,10 +384,24 @@ html[data-theme-mode="dark"] .theme-icon-dark { display: grid; }
   transition: color .15s, background-color .15s;
 }
 
-.menu-item:hover,
-.menu-item:focus-visible {
+@media (hover: hover) {
+  .rd-toolbar :is(.rd-crumb-home, .rd-crumb-current, .theme-toggle, .lang-toggle, .menu-item):hover {
+    color: var(--hi);
+    background-color: var(--toolbar-highlight);
+  }
+}
+
+.rd-toolbar [aria-haspopup="menu"][aria-expanded="true"],
+.menu-item:focus-visible,
+.menu-item[aria-current="page"],
+.menu-item[aria-checked="true"] {
   color: var(--hi);
-  background: var(--dim);
+  background-color: var(--toolbar-highlight);
+}
+
+.rd-toolbar :is(.rd-crumb-home, .rd-crumb-current, .theme-toggle, .lang-toggle, .menu-item):active {
+  color: var(--hi);
+  background-color: var(--toolbar-press);
 }
 
 .menu-item svg {
@@ -880,7 +903,7 @@ html[data-pageglow="off"] body {
 
 /* ── mobile ── */
 @media (max-width: 480px) {
-  .theme-toggle, .lang-toggle { width: 32px; height: 32px; }
+  .rd-toolbar { --toolbar-control-size: 32px; }
 }
 
 /* ── card-based layout ── */
@@ -935,7 +958,13 @@ html[data-pageglow="off"] body {
   padding: 16px 20px 20px;
 }
 
-.rd-crumb { min-width: 0; font-size: 13px; }
+.rd-crumb {
+  position: relative;
+  min-width: 0;
+  font-size: 13px;
+  -webkit-user-select: none;
+  user-select: none;
+}
 .rd-crumb ol {
   display: flex;
   align-items: center;
@@ -946,28 +975,54 @@ html[data-pageglow="off"] body {
   min-width: 0;
 }
 
-.rd-crumb a {
+.rd-crumb ol > li { display: flex; align-items: center; }
+.crumb-menu { min-width: 0; }
+
+.rd-crumb-home,
+.rd-crumb-current {
+  --crumb-padding: 4px;
+  display: inline-flex;
+  align-items: center;
+  /* The negative margins let the highlight extend past the label. */
+  max-inline-size: calc(100% + 2 * var(--crumb-padding));
+  min-height: var(--toolbar-control-size);
+  margin-inline: calc(-1 * var(--crumb-padding));
+  padding: 0 var(--crumb-padding);
+  border-radius: 5px;
+  transition: color .15s, background-color .15s;
+}
+
+.rd-crumb-home {
   color: var(--mid);
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
-  transition: color .15s;
 }
 
-.rd-crumb a:hover { color: var(--hi); }
-
-.rd-crumb span[aria-current],
 .rd-crumb-current {
   color: var(--hi);
   font-weight: 600;
+  cursor: pointer;
+}
+
+.rd-crumb-label {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.crumb-menu .menu-panel {
+  right: auto;
+  left: 0;
+  width: max-content;
+  min-width: 10rem;
+}
+
+.crumb-menu .menu-item { text-decoration: none; }
+
 .rd-crumb-sep {
   color: color-mix(in oklab, var(--mid) 55%, transparent);
-  user-select: none;
 }
 
 .rd-toolbar .header-buttons { margin-left: auto; }

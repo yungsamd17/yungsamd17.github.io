@@ -24,17 +24,17 @@ import { t } from '../i18n/ui';
     </span>
   </button>
   <div class="menu-panel" role="menu" aria-label={t('themeToggle')}>
-    <button type="button" role="menuitem" class="menu-item" data-theme-value="light">
+    <button type="button" role="menuitemradio" aria-checked="false" class="menu-item" data-theme-value="light">
       <Icon name="sun" size={14} />
       <span data-lang="en">Light</span>
       <span data-lang="sk">Svetlá</span>
     </button>
-    <button type="button" role="menuitem" class="menu-item" data-theme-value="dark">
+    <button type="button" role="menuitemradio" aria-checked="false" class="menu-item" data-theme-value="dark">
       <Icon name="moon" size={14} />
       <span data-lang="en">Dark</span>
       <span data-lang="sk">Tmavá</span>
     </button>
-    <button type="button" role="menuitem" class="menu-item" data-theme-value="system">
+    <button type="button" role="menuitemradio" aria-checked="true" class="menu-item" data-theme-value="system">
       <Icon name="monitor" size={14} />
       <span data-lang="en">System</span>
       <span data-lang="sk">Systém</span>

@@ -133,6 +133,20 @@ test('build artifacts (when dist exists)', { skip: !existsSync(join(root, 'dist/
   }
 
   const website = dist('website/index.html');
+  for (const [file, path] of [
+    ['index.html', '/'],
+    ['projects/index.html', '/projects/'],
+    ['links/index.html', '/links/'],
+    ['website/index.html', '/website/'],
+    ['extras/index.html', '/extras/'],
+  ]) {
+    const menu = dist(file).match(/<div id="site-page-menu"[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? '';
+    const links = [...menu.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>/g)];
+    for (const route of ['/', '/projects/', '/links/', '/website/', '/extras/']) {
+      assert.ok(links.some((item) => item[1] === route), `missing ${route} in ${file}`);
+    }
+    assert.deepEqual(links.filter((item) => item[0].includes('aria-current="page"')).map((item) => item[1]), [path]);
+  }
   assert.ok(website.includes('id="changelog"') && website.includes('id="early-web"'));
   const changelog = website.match(/<section class="website-changelog"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? '';
   const displayedDates = [...changelog.matchAll(/<time datetime="([^"]+)"/g)].map((match) => match[1]);

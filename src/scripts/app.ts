@@ -71,6 +71,9 @@ function commitTheme(mode: ThemeMode, resolved: 'light' | 'dark') {
   root.dataset.themeMode = mode;
   root.dataset.theme = resolved;
   root.classList.toggle('dark', resolved === 'dark');
+  document.querySelectorAll<HTMLElement>('[data-theme-value]').forEach((option) => {
+    option.setAttribute('aria-checked', String(option.dataset.themeValue === mode));
+  });
 }
 
 /** Centre of the visible theme button — the origin of the circular reveal. */
@@ -168,6 +171,9 @@ function updateToggleLabels() {
   const lang = currentLang();
   document.querySelectorAll('[data-theme-toggle]').forEach((el) => el.setAttribute('aria-label', t('themeToggle', lang)));
   document.querySelectorAll('[data-lang-toggle]').forEach((el) => el.setAttribute('aria-label', t('langToggle', lang)));
+  document.querySelectorAll<HTMLElement>('[data-lang-value]').forEach((option) => {
+    option.setAttribute('aria-checked', String(option.dataset.langValue === lang));
+  });
   document.querySelectorAll<HTMLElement>('[data-copy]').forEach((btn) => {
     btn.setAttribute('aria-label', t('copyEmail', lang));
   });
@@ -246,7 +252,7 @@ function initCopyButtons() {
 
 function closeAllMenus() {
   document.querySelectorAll<HTMLElement>('.menu-panel.open').forEach((p) => p.classList.remove('open'));
-  document.querySelectorAll<HTMLElement>('[aria-expanded="true"]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+  document.querySelectorAll<HTMLElement>('[aria-haspopup="menu"][aria-expanded="true"]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
 }
 
 function toggleMenu(panel: HTMLElement | null) {
@@ -260,10 +266,12 @@ function toggleMenu(panel: HTMLElement | null) {
   }
 }
 
+const TOOLBAR_MENU_ITEMS = '[role="menuitem"], [role="menuitemradio"]';
+
 /** Arrow/Home/End navigation and Escape for the toolbar dropdowns. */
 function wireMenuKeyboard(trigger: HTMLElement, panel: HTMLElement | null) {
   if (!panel) return;
-  const items = () => Array.from(panel.querySelectorAll<HTMLElement>('[role="menuitem"]'));
+  const items = () => Array.from(panel.querySelectorAll<HTMLElement>(TOOLBAR_MENU_ITEMS));
   const focusAt = (index: number) => {
     const list = items();
     if (list.length) list[(index + list.length) % list.length].focus();
@@ -284,27 +292,46 @@ function wireMenuKeyboard(trigger: HTMLElement, panel: HTMLElement | null) {
     else if (e.key === 'Home') { e.preventDefault(); focusAt(0); }
     else if (e.key === 'End') { e.preventDefault(); focusAt(list.length - 1); }
     else if (e.key === 'Escape') { e.preventDefault(); closeAllMenus(); trigger.focus(); }
-    else if (e.key === 'Tab') closeAllMenus();
+    else if (e.key === 'Tab') { closeAllMenus(); trigger.focus(); }
+    else if (e.key === ' ' && list[current] instanceof HTMLAnchorElement) {
+      e.preventDefault();
+      list[current].click();
+    }
+  });
+}
+
+const wiredMenuTriggers = new WeakSet<HTMLButtonElement>();
+
+function initToolbarMenus() {
+  document.querySelectorAll<HTMLButtonElement>('.rd-toolbar button[aria-haspopup="menu"]').forEach((trigger) => {
+    if (wiredMenuTriggers.has(trigger)) return;
+    const panel = trigger.parentElement?.querySelector<HTMLElement>('.menu-panel');
+    if (!panel) return;
+    wiredMenuTriggers.add(trigger);
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleMenu(panel);
+      // keyboard-generated clicks have detail 0: move into the menu
+      if (e.detail === 0 && panel.classList.contains('open')) {
+        panel.querySelector<HTMLElement>(TOOLBAR_MENU_ITEMS)?.focus();
+      }
+    });
+    panel.addEventListener('click', (e) => {
+      const link = (e.target as Element).closest('a[role="menuitem"]');
+      if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      closeAllMenus();
+      if (link.hasAttribute('aria-current')) {
+        e.preventDefault();
+        trigger.focus();
+      }
+    });
+    wireMenuKeyboard(trigger, panel);
   });
 }
 
 function initTheme() {
   const saved = getStorage('theme');
   applyTheme(saved === 'light' || saved === 'dark' ? saved : 'system');
-
-  // Bind every theme toggle rather than a single ID, so all instances stay in sync.
-  document.querySelectorAll<HTMLElement>('[data-theme-toggle]').forEach((trigger) => {
-    const panel = trigger.parentElement?.querySelector<HTMLElement>('.menu-panel') ?? null;
-    trigger.addEventListener('click', (e) => {
-      e.stopPropagation();
-      toggleMenu(panel);
-      // keyboard-generated clicks have detail 0: move into the menu
-      if (e.detail === 0 && panel?.classList.contains('open')) {
-        panel.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
-      }
-    });
-    wireMenuKeyboard(trigger, panel);
-  });
 
   document.querySelectorAll<HTMLElement>('[data-theme-value]').forEach((btn) => {
     btn.addEventListener('click', (e) => {
@@ -812,7 +839,7 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () 
 
 document.addEventListener('click', (e) => {
   const target = e.target as Element | null;
-  if (!target?.closest('.theme-menu, .lang-menu')) closeAllMenus();
+  if (!target?.closest('.crumb-menu, .theme-menu, .lang-menu')) closeAllMenus();
 });
 
 document.addEventListener('keydown', (e) => {
@@ -930,18 +957,6 @@ function initTagline() {
 let langSwitchTimer: ReturnType<typeof setTimeout> | undefined;
 
 function initLang() {
-  document.querySelectorAll<HTMLElement>('[data-lang-toggle]').forEach((trigger) => {
-    const panel = trigger.parentElement?.querySelector<HTMLElement>('.menu-panel') ?? null;
-    trigger.addEventListener('click', (e) => {
-      e.stopPropagation();
-      toggleMenu(panel);
-      if (e.detail === 0 && panel?.classList.contains('open')) {
-        panel.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
-      }
-    });
-    wireMenuKeyboard(trigger, panel);
-  });
-
   document.querySelectorAll<HTMLElement>('[data-lang-value]').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -1193,6 +1208,7 @@ function initAvatarRain() {
 }
 
 function initPage() {
+  initToolbarMenus();
   initTheme();
   initTextAnim();
   initPageGlow();

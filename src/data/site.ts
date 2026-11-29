@@ -1,4 +1,5 @@
 import type { IconName } from '../icons';
+import type { UIKey } from '../i18n/ui';
 
 export const SITE = {
   name: 'Sam',
@@ -9,6 +10,14 @@ export const SITE = {
   description: 'Web developer building browser extensions, userscripts, and web tools. Sam (@yungsamd17)',
   birthDate: new Date(2003, 7, 1),
 } as const;
+
+export const SITE_PAGES: ReadonlyArray<{ href: string; label: UIKey }> = [
+  { href: '/', label: 'navHome' },
+  { href: '/projects/', label: 'crumbProjects' },
+  { href: '/links/', label: 'crumbLinks' },
+  { href: '/website/', label: 'crumbWebsite' },
+  { href: '/extras/', label: 'crumbExtras' },
+];
 
 export type Locale = 'en' | 'sk';
 
