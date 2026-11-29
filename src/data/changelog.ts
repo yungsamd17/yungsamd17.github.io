@@ -29,6 +29,14 @@ export function changelogExcerpt(description: LocalizedText): LocalizedText {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-11-29',
+    title: { en: 'A simpler downloader', sk: 'Jednoduchšie sťahovanie' },
+    description: {
+      en: 'The English-only downloader uses a fixed dark theme, handles one file at a time and lets you verify saved files or retry downloads.',
+      sk: 'Anglická stránka používa tmavú tému, sťahuje po jednom súbore a umožňuje overiť uložený súbor alebo zopakovať sťahovanie.',
+    },
+  },
+  {
+    date: '2026-11-29',
     title: { en: 'Navigate from the breadcrumb', sk: 'Navigácia z hlavičky' },
     description: {
       en: 'Switch pages from the breadcrumb. Menus highlight the current page, theme and language.',

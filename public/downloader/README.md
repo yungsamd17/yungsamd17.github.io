@@ -9,11 +9,8 @@ Single file:
 /downloader/?theme=ThemeName
 ```
 
-Batch (files download one after another; the browser may ask permission to
-download multiple files):
-
-```
-/downloader/?plugin=PluginA&plugin=PluginB&theme=ThemeC
-```
-
 You can also pass a raw repository path or full URL with `?url=`.
+If the URL contains several file parameters, the page uses the first nonempty one.
+
+After five seconds, use **Verify saved file** to select the download and compare it locally, or **Download file** to save a copy.
+If the request failed, **Download file** retries it.

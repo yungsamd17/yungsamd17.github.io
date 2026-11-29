@@ -4,181 +4,146 @@
 <head>
 	<meta charset="UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-	<meta name="color-scheme" content="dark light" />
-	<title>Downloader</title>
+	<meta name="color-scheme" content="only dark" />
+	<title>Downloader | Sam @yungsam17</title>
 	<link rel="icon" href="/assets/favicon.ico" sizes="16x16 32x32 48x48">
 	<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
 	<style>
 		:root {
-			color-scheme: dark;
+			color-scheme: only dark;
 			--bg: #0e0e10;
-			--hi: #e8e8ec;
-			--mid: #6a6a72;
-			--lo: #32323a;
-			--dim: #2a2a3080;
-			--item: #a0a0a8;
-			--accent: #ff8a80;
-			--ok: #4caf50;
+			--text: #e8e8ec;
+			--muted: #a0a0a8;
+			--divider: #32323a;
+			--waiting: #f4aa53;
+			--verified: #76c984;
+			--error: #ff8a80;
 		}
 
-		@media (prefers-color-scheme: light) {
-			:root {
-				color-scheme: light;
-				--bg: #e8e8ec;
-				--hi: #1a1a1a;
-				--mid: #6a6a72;
-				--lo: #c8c8d0;
-				--dim: #fafafa80;
-				--item: #4a4a4a;
-			}
-		}
-
-		*,
-		*::before,
-		*::after { box-sizing: border-box; }
+		* { box-sizing: border-box; }
 
 		body {
 			margin: 0;
-			min-height: 100vh;
-			min-height: 100dvh;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			padding: 20px;
+			padding: clamp(3rem, 10vw, 6rem) 1.25rem 2.5rem;
 			background: var(--bg);
-			color: var(--hi);
+			color: var(--text);
 			font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-			font-size: 15px;
-			-webkit-font-smoothing: antialiased;
+			line-height: 1.55;
 		}
 
-		.card {
-			width: 100%;
-			max-width: 420px;
-			background: var(--dim);
-			border: 1px solid var(--lo);
-			border-radius: 14px;
-			padding: 26px 24px;
+		main {
+			max-width: 34rem;
+			margin-inline: auto;
 		}
 
 		h1 {
-			margin: 0 0 4px;
-			font-size: 1.25rem;
+			margin: 0;
+			font-size: clamp(1.7rem, 5vw, 2.1rem);
 			font-weight: 600;
-			letter-spacing: -.02em;
-			display: flex;
-			align-items: center;
-			gap: 10px;
+			letter-spacing: -.035em;
+			line-height: 1.15;
 		}
 
-		h1 svg { color: var(--accent); flex-shrink: 0; }
+		.subtitle, .empty { color: var(--muted); }
+		.subtitle { margin: .625rem 0 0; }
+		.subtitle a { color: var(--text); text-underline-offset: .18em; }
 
-		.subtitle {
-			margin: 0 0 18px;
-			font-size: .82rem;
-			font-weight: 300;
-			line-height: 1.5;
-			color: var(--mid);
+		.jobs { margin-top: 1.75rem; }
+
+		.empty,
+		.job {
+			border-top: 1px solid var(--divider);
+			padding-block: .875rem;
+			font-size: .9375rem;
 		}
-
-		.subtitle a { color: inherit; }
-
-		.jobs { display: flex; flex-direction: column; gap: 8px; }
 
 		.job {
-			display: flex;
+			display: grid;
+			grid-template-columns: 1rem minmax(0, 1fr) auto;
 			align-items: center;
-			gap: 10px;
-			padding: 10px 12px;
-			background: var(--bg);
-			border: 1px solid var(--lo);
-			border-radius: 9px;
-			font-size: .86rem;
+			gap: .625rem;
 		}
 
-		.job .icon {
-			width: 16px;
-			height: 16px;
-			flex-shrink: 0;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			color: var(--mid);
+		.job .icon { display: grid; place-items: center; }
+		.job .name { overflow-wrap: anywhere; }
+		.job .status { font-size: .8125rem; text-align: end; }
+
+		.job :is(.icon, .status) { color: var(--status-color, var(--muted)); }
+		.job.waiting { --status-color: var(--waiting); }
+		.job.verified { --status-color: var(--verified); }
+		.job.error { --status-color: var(--error); }
+
+		.actions { grid-column: 2 / -1; }
+		.actions:not([hidden]) { display: flex; flex-wrap: wrap; gap: .5rem; }
+		.actions :is(a, button) {
+			padding: .375rem .625rem;
+			border: 1px solid var(--divider);
+			border-radius: .375rem;
+			background: transparent;
+			color: var(--text);
+			font: inherit;
+			font-size: .875rem;
+			text-decoration: none;
+			cursor: pointer;
 		}
 
-		.job.ok .icon { color: var(--ok); }
-		.job.notfound .icon,
-		.job.error .icon { color: var(--accent); }
+		.actions :is(a, button):hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
+		.actions :is(a, button):focus-visible { outline: 2px solid var(--waiting); outline-offset: 2px; }
 
-		.job .name {
-			flex: 1;
-			min-width: 0;
-			overflow: hidden;
-			text-overflow: ellipsis;
-			white-space: nowrap;
-			color: var(--item);
-		}
-
-		.job.ok .name { color: var(--hi); }
-
-		.job .status { font-size: .72rem; color: var(--mid); flex-shrink: 0; }
-		.job.ok .status { color: var(--ok); }
-		.job.notfound .status,
-		.job.error .status { color: var(--accent); }
-
-		.spinner { animation: spin 1s linear infinite; }
+		.job.starting .icon svg { animation: spin 1s linear infinite; }
 
 		@keyframes spin {
 			to { transform: rotate(360deg); }
 		}
 
 		@media (prefers-reduced-motion: reduce) {
-			.spinner { animation: none; }
+			.job.starting .icon svg { animation: none; }
 		}
 
-		.empty {
-			padding: 14px;
-			border: 1px dashed var(--lo);
-			border-radius: 9px;
-			text-align: center;
-			font-size: .84rem;
-			color: var(--mid);
-		}
+		.empty p { margin: 0; }
 
-		.empty code {
-			display: block;
-			margin-top: 8px;
-			font-size: .72rem;
-			color: var(--item);
-			word-break: break-all;
-		}
-
-		.footer {
-			margin-top: 16px;
-			font-size: .68rem;
-			letter-spacing: .04em;
-			color: var(--mid);
-			text-align: center;
+		.examples {
+			display: grid;
+			gap: .25rem;
+			margin-top: .625rem;
+			color: var(--text);
+			font-size: .875rem;
+			overflow-wrap: anywhere;
 		}
 	</style>
 </head>
 
 <body>
-	<main class="card">
-		<h1>
-			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-				stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-				<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4|M7 10l5 5 5-5|M12 15V3" />
-			</svg>
-			<span id="title">Downloader</span>
-		</h1>
-		<p class="subtitle" id="subtitle"></p>
-		<div class="jobs" id="jobs">
+	<main>
+		<h1>Downloader</h1>
+		<p class="subtitle">
+			Download plugins and themes from
+			<a href="https://github.com/yungsamd17/BetterDiscordAddons" target="_blank" rel="noopener">BetterDiscordAddons</a>.
+		</p>
+		<div class="jobs" id="jobs" aria-live="polite">
 			<noscript><div class="empty">JavaScript is required for downloads.</div></noscript>
 		</div>
-		<p class="footer">yungsamd17.github.io/downloader</p>
 	</main>
 
+	<template id="download-help">
+		<div class="empty">
+			<p>Add a plugin or theme to the URL.</p>
+			<div class="examples"><code>?plugin=PluginName</code><code>?theme=ThemeName</code></div>
+		</div>
+	</template>
+	<template id="download-job">
+		<div class="job">
+			<span class="icon" aria-hidden="true"></span>
+			<span class="name"></span>
+			<span class="status" tabindex="-1"></span>
+			<div class="actions" hidden>
+				<a class="manual-download" download>Download file</a>
+				<button class="verify-file" type="button">Verify saved file</button>
+				<button class="retry-download" type="button" hidden>Download file</button>
+				<input type="file" hidden />
+			</div>
+		</div>
+	</template>
 	<script src="downloader.js" defer></script>
 	<script src="main.js" defer></script>
 </body>

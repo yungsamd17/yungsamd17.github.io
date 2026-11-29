@@ -401,7 +401,7 @@ Project icons live in `public/projects/` as SVG (small and crisp at any size).
 
 ## Downloader
 
-`/downloader` is a standalone vanilla-JS tool (no Astro) for downloading plugins/themes from [yungsamd17/BetterDiscordAddons](https://github.com/yungsamd17/BetterDiscordAddons). See `public/downloader/README.md` for the query format — single files (`?plugin=Name`) and batches (`?plugin=A&plugin=B&theme=C`) both work; downloads run sequentially with per-file status rows. The UI follows the site's dark/light tokens via `prefers-color-scheme` and uses inline SVG icons only (no icon CDN).
+`/downloader` downloads one plugin or theme from [yungsamd17/BetterDiscordAddons](https://github.com/yungsamd17/BetterDiscordAddons) at a time. It uses vanilla JavaScript, a fixed dark theme and inline SVG icons. See [the downloader README](../public/downloader/README.md) for URL examples.
 
 ---
 
