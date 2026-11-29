@@ -1056,43 +1056,6 @@ html[data-pageglow="off"] body {
   border-radius: 50%;
   object-fit: cover;
   background: var(--bg);
-  cursor: default;
-  transition: scale .12s;
-}
-
-/* the avatar only reacts to clicks when its experimental option is on */
-[data-avataregg="on"] .avatar { cursor: pointer; }
-[data-avataregg="on"] .avatar:active { scale: .94; }
-
-/* easter egg: falling profile pictures */
-.avatar-drop {
-  position: fixed;
-  top: -96px;
-  z-index: 120;
-  border-radius: 50%;
-  object-fit: cover;
-  pointer-events: none;
-  opacity: .8;
-  filter: saturate(.85);
-  animation:
-    avatar-fall linear forwards,
-    avatar-fade linear forwards;
-}
-
-@keyframes avatar-fall {
-  from { transform: translateY(0) rotate(var(--rot, 0deg)); }
-  to { transform: translateY(calc(100vh + 192px)) rotate(var(--rot, 0deg)); }
-}
-
-/* fades out while falling; fully transparent once past ~75% of the screen */
-@keyframes avatar-fade {
-  0% { opacity: .8; }
-  70% { opacity: 0; }
-  100% { opacity: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .avatar-drop { animation: none; opacity: 0; }
 }
 
 .handle { display: none; }

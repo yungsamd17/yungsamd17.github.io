@@ -401,31 +401,6 @@ function initPageGlow() {
   });
 }
 
-/* ── experimental: avatar rain easter egg (off unless enabled on /extras) ── */
-
-function avatarEggEnabled(): boolean {
-  return document.documentElement.dataset.avataregg === 'on';
-}
-
-function applyAvatarEgg(enabled: boolean) {
-  if (enabled) document.documentElement.dataset.avataregg = 'on';
-  else delete document.documentElement.dataset.avataregg;
-}
-
-function initAvatarEggToggle() {
-  const enabled = getStorage('avataregg') === 'on';
-  applyAvatarEgg(enabled);
-  const toggle = document.getElementById('avataregg-toggle') as HTMLInputElement | null;
-  if (!toggle) return;
-  toggle.checked = enabled;
-  toggle.addEventListener('change', () => {
-    const on = toggle.checked;
-    applyAvatarEgg(on);
-    setStorage('avataregg', on ? 'on' : 'off');
-    showToast(t(on ? 'toastAvatarEggOn' : 'toastAvatarEggOff', currentLang()));
-  });
-}
-
 /* ── experimental: hide the snack bar ── */
 
 function applyToastHidden(hidden: boolean) {
@@ -1040,23 +1015,6 @@ function updateAge() {
   });
 }
 
-function consoleArt() {
-  if ((window as any).__consoleArt) return;
-  (window as any).__consoleArt = true;
-  console.log('%c🛠️ Welcome to my website!', 'font-size: 20px; font-weight: bold; color: #ff8a80;');
-  console.log('%cThanks for checking out my code.', 'font-size: 14px; color: #6a6a72;');
-  console.log('%cFeel free to reach out: yungsamd@proton.me', 'font-size: 12px; color: #a0a0a8;');
-}
-
-function debugParam() {
-  if ((window as any).__debugApplied) return;
-  if (new URLSearchParams(location.search).get('debug') === 'true') {
-    (window as any).__debugApplied = true;
-    console.log('%c🐛 Debug mode activated!', 'font-size: 16px; color: #4caf50;');
-    document.body.style.border = '3px solid #4caf50';
-  }
-}
-
 const STAR_FILLED_PATH =
   'M 11.47 3.08 Q 12.00 2.00 12.53 3.08 L 14.56 7.18 Q 15.09 8.26 16.28 8.43 L 20.81 9.10 Q 22.00 9.27 21.14 10.11 L 17.86 13.30 Q 17.00 14.14 17.20 15.32 L 17.98 19.97 Q 18.18 21.15 17.13 20.57 L 13.05 18.35 Q 12.00 17.77 10.94 18.33 L 6.88 20.46 Q 5.82 21.02 6.02 19.84 L 6.80 15.32 Q 7.00 14.14 6.14 13.30 L 2.86 10.11 Q 2.00 9.27 3.19 9.10 L 7.72 8.43 Q 8.91 8.26 9.44 7.18 Z';
 
@@ -1145,75 +1103,12 @@ async function initProjectStars() {
   );
 }
 
-let avatarRainStop: (() => void) | undefined;
-
-function initAvatarRain() {
-  const avatar = document.querySelector<HTMLImageElement>('[data-avatar]');
-  if (!avatar) return;
-  // Off by default: without an opt-in the avatar is just the hero picture.
-  const enabled = getStorage('avataregg') === 'on';
-  applyAvatarEgg(enabled);
-  if (!enabled) {
-    avatarRainStop = undefined;
-    return;
-  }
-  let active = false;
-  let timer: ReturnType<typeof setInterval> | undefined;
-  const MIN_SIZE = 28;
-  const MAX_SIZE = 48;
-  const MAX_DROPS = 40;
-
-  const spawn = () => {
-    if (document.querySelectorAll('.avatar-drop').length >= MAX_DROPS) return;
-    const size = MIN_SIZE + Math.random() * (MAX_SIZE - MIN_SIZE);
-    const left = Math.random() * Math.max(0, window.innerWidth - size);
-    const duration = 2600 + Math.random() * 2600;
-    const rotation = Math.round(Math.random() * 60 - 30);
-    const img = document.createElement('img');
-    img.src = avatar.src;
-    img.alt = '';
-    img.className = 'avatar-drop';
-    img.style.width = `${size}px`;
-    img.style.height = `${size}px`;
-    img.style.left = `${left}px`;
-    img.style.setProperty('--rot', `${rotation}deg`);
-    img.style.animationDuration = `${duration}ms`;
-    img.addEventListener(
-      'animationend',
-      (event) => {
-        if ((event as AnimationEvent).animationName === 'avatar-fall') img.remove();
-      },
-      { once: false }
-    );
-    document.body.appendChild(img);
-  };
-
-  const start = () => {
-    active = true;
-    document.documentElement.dataset.avatarRain = 'on';
-    spawn();
-    timer = setInterval(spawn, 220);
-  };
-
-  const stop = () => {
-    active = false;
-    delete document.documentElement.dataset.avatarRain;
-    if (timer) clearInterval(timer);
-    timer = undefined;
-    document.querySelectorAll('.avatar-drop').forEach((el) => el.remove());
-  };
-
-  avatarRainStop = stop;
-  avatar.addEventListener('click', () => (active ? stop() : start()));
-}
-
 function initPage() {
   initToolbarMenus();
   initTheme();
   initTextAnim();
   initPageGlow();
   initToastToggle();
-  initAvatarEggToggle();
   initThemeTransitionPicker();
   // The site's navigation handlers manage scroll restoration.
   history.scrollRestoration = 'manual';
@@ -1238,10 +1133,7 @@ function initPage() {
   initContributions();
   initContributionTooltip();
   void initProjectStars();
-  initAvatarRain();
   // Navigation scroll is handled in the swap handlers: instantly, no animation.
-  consoleArt();
-  debugParam();
 }
 
 document.addEventListener('astro:before-swap', (event) => {
@@ -1252,9 +1144,6 @@ document.addEventListener('astro:before-swap', (event) => {
   navToPath = pageKey(toPath);
   restoreProjectsOnBack = event.navigationType === 'traverse' && event.direction === 'back'
     && pageKey(fromPath) === '/website' && navToPath === '/projects';
-  // the falling-avatar easter egg never survives a navigation
-  avatarRainStop?.();
-  avatarRainStop = undefined;
   // The homepage remembers its scroll position across visits.
   if (pageKey(fromPath) === '/') rememberScroll(fromPath, window.scrollY);
   clearTimeout(langSwitchTimer);
@@ -1280,8 +1169,6 @@ document.addEventListener('astro:before-swap', (event) => {
   else delete newDocument.documentElement.dataset.pageglow;
   if (toastHidden()) newDocument.documentElement.dataset.toast = 'off';
   else delete newDocument.documentElement.dataset.toast;
-  if (avatarEggEnabled()) newDocument.documentElement.dataset.avataregg = 'on';
-  else delete newDocument.documentElement.dataset.avataregg;
 });
 
 document.addEventListener('astro:after-swap', () => {

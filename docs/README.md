@@ -19,7 +19,6 @@ Documentation for [yungsamd17.github.io](https://yungsamd17.github.io) - Sam's p
 - [GitHub Stars on /projects](#github-stars-on-projects)
 - [My Website and Changelog](#my-website-and-changelog)
 - [Adding a New Language](#adding-a-new-language)
-- [Easter Eggs](#easter-eggs)
 - [404 Page](#404-page)
 - [Dynamic OG Images](#dynamic-og-images)
 - [Icons & Manifest](#icons--manifest)
@@ -94,7 +93,7 @@ yungsamd17.github.io/
 │   │   ├── history/            # Redirects for the former timeline URLs
 │   │   └── og/[slug].png.ts    # Dynamic 1200×630 OG share cards (sharp)
 │   ├── scripts/
-│   │   └── app.ts              # Client JS: theme, lang, toasts, age, easter eggs
+│   │   └── app.ts              # Client JS: theme, lang, toasts, age
 │   └── styles/
 │       └── global.css          # Design tokens, layout, components and motion
 ├── docs/                    # This documentation
@@ -179,7 +178,7 @@ App-like viewport behavior: `html` gets a definite height and `body` uses `min-h
 
 ### Card-based layout
 
-The card-based design is the only layout. There is no layout switch, no `data-redesign` attribute and no classic v1 styles in `global.css` — what ships is what renders, from the first paint onward. Features include the card glow, project star counts, contribution calendar, two-column links grid, centered links hero and the optional avatar rain easter egg.
+The card-based design is the only layout. There is no layout switch, no `data-redesign` attribute and no classic v1 styles in `global.css` — what ships is what renders, from the first paint onward. Features include the card glow, project star counts, contribution calendar, two-column links grid, centered links hero.
 
 ---
 
@@ -192,7 +191,6 @@ The card-based design is the only layout. There is no layout switch, no `data-re
 | Page load text animations | (absence of `data-textanim="off"`) | `textanim` | **off** (`'on'` enables them) |
 | Hide snack bar | `data-toast="off"` | `toast` | **off** (toasts shown; `'off'` hides them) |
 | Page accent glow | (absence of `data-pageglow="off"`) | `pageglow` | **off** (only `'on'` enables the soft radial glow) |
-| Avatar rain easter egg | `data-avataregg="on"` | `avataregg` | **off** (`'on'` enables the hero avatar click) |
 
 The switches are plain checkboxes with `role="switch"`; the visible 46×26 track is a styled `.switch-ui` sibling. Toggling one writes the key, updates the attribute and shows a confirmation toast.
 
@@ -271,7 +269,7 @@ Manual theme/language changes confirm themselves with a solid, card-rounded toas
 - Slide-up + fade animation, disabled under `prefers-reduced-motion`
 - **Theme toasts** are localized by the current site language ("Switched to dark theme" / "Prepnuté na tmavú tému")
 - **Language toasts** are fixed in the target language ("Switched to English" / "Prepnuté na slovenčinu")
-- **Option toasts** confirm the `/extras` toggles ("Page glow disabled", "Avatar rain enabled", …)
+- **Option toasts** confirm the `/extras` toggles ("Page glow disabled", …)
 - **Copy-email toasts** reuse the same system (`copiedEmail` key)
 - `data-toast="off"` (the "Hide snack bar" option) suppresses the toast element entirely
 
@@ -356,16 +354,6 @@ Example: French (`fr`).
 
 ---
 
-## Easter Eggs
-
-1. **Avatar rain** (experimental, off by default). Enable it in `/extras` with "Avatar rain easter egg", then click the profile picture in the hero. Dim copies of the picture (28–48px, random static rotation) fall from the top, fade out completely by ~75% of the screen and despawn. Click the picture again to stop. Navigating away always stops it and it never restarts on its own.
-2. **Console art** — open DevTools and say hi
-3. **`?debug=true`** — green debug border
-
-There is one more. It is not documented here — that would ruin the fun.
-
----
-
 ## 404 Page
 
 GitHub Pages only serves a custom 404 from a root-level `404.html`, so that file has to exist. To make the clean URL work too, `scripts/publish-404.mjs` runs as `postbuild` and copies it to `dist/404/index.html`, so both of these serve the page:
@@ -393,7 +381,7 @@ Share cards render glyphs from the same bundled Inter Variable font as the site.
 
 ## Icons & Manifest
 
-`npm run build` runs `scripts/generate-icons.mjs` to render the transparent circular icons from `public/assets/logo.jpg`. The shared page head and downloader link to the multi-size favicon and 180×180 Apple touch icon. The manifest uses the 192×192 and 512×512 PNGs, and the homepage avatar and avatar rain reuse the 192×192 PNG. The same script generates the square `website-avatar.png` for the My Website project card, whose frame rounds its corners.
+`npm run build` runs `scripts/generate-icons.mjs` to render the transparent circular icons from `public/assets/logo.jpg`. The shared page head and downloader link to the multi-size favicon and 180×180 Apple touch icon. The manifest uses the 192×192 and 512×512 PNGs, and the homepage avatar reuses the 192×192 PNG. The same script generates the square `website-avatar.png` for the My Website project card, whose frame rounds its corners.
 
 Project icons live in `public/projects/` as SVG (small and crisp at any size).
 
