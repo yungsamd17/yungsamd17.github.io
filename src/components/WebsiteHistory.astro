@@ -2,41 +2,66 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from './Icon.astro';
 import Localized from './Localized.astro';
-import { EDITIONS, HISTORY_PROJECT, editionImage, editionPath } from '../data/history';
+import { CHANGELOG, changelogExcerpt } from '../data/changelog';
+import { EDITIONS, editionFragment, editionImage } from '../data/history';
 import { SITE } from '../data/site';
 import { t } from '../i18n/ui';
 
-interface Props {
-  edition: (typeof EDITIONS)[number];
-}
-
-const { edition } = Astro.props;
-const index = EDITIONS.indexOf(edition);
-const previous = EDITIONS[index - 1];
-const next = EDITIONS[index + 1];
+const [edition, next] = EDITIONS;
 const repo = `https://github.com/${SITE.handle}/${new URL(SITE.url).hostname}`;
+const dateFormat = {
+  en: new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' }),
+  sk: new Intl.DateTimeFormat('sk-SK', { dateStyle: 'medium', timeZone: 'UTC' }),
+};
 ---
 
-<BaseLayout
-  title={`${edition.title.en} · ${t('historyTitle')} | ${SITE.title}`}
-  description={edition.description.en}
->
-  <header class="proj-hero">
-    <h1><Localized text="historyTitle" /></h1>
-    <p class="proj-hero-desc"><Localized text="historyIntro" /></p>
+<BaseLayout title={`${t('websiteTitle')} | ${SITE.title}`} description={t('websiteIntro')}>
+  <header class="proj-hero website-hero">
+    <h1><Localized text="websiteTitle" /></h1>
+    <p class="proj-hero-desc">
+      <Localized text="websiteIntro" />{' '}
+      <a href={repo}><Localized text="websiteRepoLink" /></a>.
+    </p>
+    <ul class="proj-meta website-badges" role="list">
+      <li class="proj-lang"><Localized text="websiteSince" /></li>
+      <li class="proj-lang">Astro</li>
+      <li class="proj-lang"><Localized text="websiteOpenSource" /></li>
+      <li class="proj-lang"><Localized text="websiteLicense" /></li>
+    </ul>
   </header>
+
+  <section class="website-changelog" aria-labelledby="changelog">
+    <h2 id="changelog"><Localized text="websiteChangelog" /></h2>
+    <ol>
+      {CHANGELOG.slice(0, 5).map((entry) => {
+        const date = new Date(`${entry.date}T00:00:00Z`);
+        return (
+          <li>
+            <time datetime={entry.date}><Localized text={{ en: dateFormat.en.format(date), sk: dateFormat.sk.format(date) }} /></time>
+            <div>
+              <h3><Localized text={entry.title} /></h3>
+              <p><Localized text={changelogExcerpt(entry.description)} /></p>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+    <a class="all-repos" href={`${repo}/commits/main/`} target="_blank" rel="noopener">
+      <Icon name="github" size={12} />
+      <Localized text="websiteCommitHistory" />
+    </a>
+  </section>
 
   <history-editions
     data-source-root={`${repo}/tree/`}
     data-current={edition.slug}
-    data-total={EDITIONS.length}
   >
-    <nav class="edition-nav" aria-labelledby="edition-label">
-      <h2 id="edition-label" class="rd-head"><Localized text="historyNav" /></h2>
+    <nav class="edition-nav" aria-labelledby={edition.slug}>
+      <h2 id={edition.slug}><Localized text="historyNav" /></h2>
       <ol class="timeline">
         {EDITIONS.map((item) => (
-          <li>
-            <a href={editionPath(item)} data-edition={item.slug} aria-current={item === edition ? 'page' : undefined}>
+          <li id={item === edition ? undefined : item.slug} style={`--accent:${item.accent}`}>
+            <a href={editionFragment(item)} data-edition={item.slug} aria-current={item === edition ? 'location' : undefined}>
               <span class="timeline-thumb">
                 <img
                   src={editionImage(item)}
@@ -60,7 +85,7 @@ const repo = `https://github.com/${SITE.handle}/${new URL(SITE.url).hostname}`;
       </ol>
     </nav>
 
-    <figure class="snapshot proj-item" style={`--accent:${HISTORY_PROJECT.accent}`}>
+    <figure class="snapshot proj-item" style={`--accent:${edition.accent}`}>
       <figcaption aria-live="polite">
         <div class="snapshot-meta">
           <time datetime={edition.date} data-snapshot-date>{edition.label}</time>
@@ -100,20 +125,17 @@ const repo = `https://github.com/${SITE.handle}/${new URL(SITE.url).hostname}`;
         <a
           class="step-link"
           data-step="-1"
-          href={previous ? editionPath(previous) : editionPath(edition)}
-          aria-disabled={previous ? undefined : 'true'}
-          tabindex={previous ? undefined : -1}
+          href={editionFragment(edition)}
+          aria-disabled="true"
+          tabindex="-1"
         >
           <Icon name="arrow-left" size={14} class="card-arrow" />
           <Localized text="historyPrevious" />
         </a>
-        <span class="step-count">
-          <Localized text="historyEdition" /> <span data-step-number>{index + 1}</span> <Localized text="historyOf" /> <span data-step-total>{EDITIONS.length}</span>
-        </span>
         <a
           class="step-link"
           data-step="1"
-          href={next ? editionPath(next) : editionPath(edition)}
+          href={editionFragment(next ?? edition)}
           aria-disabled={next ? undefined : 'true'}
           tabindex={next ? undefined : -1}
         >
@@ -134,15 +156,10 @@ const repo = `https://github.com/${SITE.handle}/${new URL(SITE.url).hostname}`;
       />
     </dialog>
   </history-editions>
-
-  <a class="all-repos" href={repo} target="_blank" rel="noopener">
-    <Icon name="github" size={11} />
-    <Localized text="extrasRepoLink" />
-  </a>
 </BaseLayout>
 
 <script>
-  import { EDITIONS, editionImage, editionPath } from '../data/history';
+  import { EDITIONS, editionFragment, editionImage } from '../data/history';
   import { SITE } from '../data/site';
   import { t } from '../i18n/ui';
 
@@ -154,18 +171,21 @@ const repo = `https://github.com/${SITE.handle}/${new URL(SITE.url).hostname}`;
     private attrObserver?: MutationObserver;
 
     connectedCallback() {
-      history.replaceState({ edition: this.currentSlug }, '', location.href);
       this.addEventListener('click', this.selectEdition);
+      window.addEventListener('hashchange', this.syncFromHash);
       this.attrObserver = new MutationObserver(() => {
         this.syncLocale();
         this.syncTheme();
       });
       this.attrObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'data-theme'] });
+      this.syncLocale();
       this.syncTheme();
+      this.syncFromHash();
     }
 
     disconnectedCallback() {
       this.removeEventListener('click', this.selectEdition);
+      window.removeEventListener('hashchange', this.syncFromHash);
       this.attrObserver?.disconnect();
     }
 
@@ -204,9 +224,13 @@ const repo = `https://github.com/${SITE.handle}/${new URL(SITE.url).hostname}`;
       const link = target.closest<HTMLAnchorElement>('a[data-edition]');
       if (!link) return;
       event.preventDefault();
-      if (link.hasAttribute('aria-current')) return;
       const edition = EDITIONS.find((item) => item.slug === link.dataset.edition);
       if (edition) this.showEdition(edition);
+    };
+
+    private syncFromHash = () => {
+      const edition = EDITIONS.find((item) => editionFragment(item) === location.hash) ?? EDITIONS[0];
+      this.showEdition(edition, false);
     };
 
     private currentIndex() {
@@ -214,7 +238,13 @@ const repo = `https://github.com/${SITE.handle}/${new URL(SITE.url).hostname}`;
       return index < 0 ? 0 : index;
     }
 
-    private showEdition(edition: Edition) {
+    private showEdition(edition: Edition, updateUrl = true) {
+      if (updateUrl && location.hash !== editionFragment(edition)) {
+        // Keep edition changes within the same history entry.
+        history.replaceState(history.state, '', editionFragment(edition));
+      }
+      if (edition.slug === this.currentSlug) return;
+
       const from = this.currentIndex();
       const to = EDITIONS.indexOf(edition);
       const direction = Math.sign(to - from);
@@ -222,11 +252,11 @@ const repo = `https://github.com/${SITE.handle}/${new URL(SITE.url).hostname}`;
 
       const snapshot = this.querySelector<HTMLElement>('.snapshot');
       if (!snapshot) return;
-      const lang: 'en' | 'sk' = document.documentElement.lang === 'sk' ? 'sk' : 'en';
+      snapshot.style.setProperty('--accent', edition.accent);
 
       for (const text of snapshot.querySelectorAll<HTMLElement>('[data-field]')) {
         const copy = text.dataset.field === 'title' ? edition.title : edition.description;
-        text.textContent = copy[lang];
+        text.textContent = copy[text.dataset.lang === 'sk' ? 'sk' : 'en'];
       }
 
       const date = snapshot.querySelector<HTMLTimeElement>('[data-snapshot-date]');
@@ -238,33 +268,25 @@ const repo = `https://github.com/${SITE.handle}/${new URL(SITE.url).hostname}`;
       const image = snapshot.querySelector<HTMLImageElement>('.snapshot-image img');
       const imageUrl = editionImage(edition, this.currentTheme());
       if (imageLink) imageLink.href = imageUrl;
-      if (image) {
-        image.alt = edition.alt[lang];
-        void this.swapImage(image, snapshot, imageUrl, direction);
-      }
+      if (image) void this.swapImage(image, snapshot, imageUrl, direction);
 
       const source = snapshot.querySelector<HTMLAnchorElement>('.snapshot-source');
       if (source) source.href = `${this.dataset.sourceRoot}${edition.revision}`;
 
-      const number = snapshot.querySelector<HTMLElement>('[data-step-number]');
-      if (number) number.textContent = String(to + 1);
       this.setStepLink(snapshot.querySelector<HTMLAnchorElement>('[data-step="-1"]'), EDITIONS[to - 1], to);
       this.setStepLink(snapshot.querySelector<HTMLAnchorElement>('[data-step="1"]'), EDITIONS[to + 1], to);
 
       for (const link of this.querySelectorAll<HTMLAnchorElement>('a[data-edition]')) {
-        if (link.dataset.edition === edition.slug) link.setAttribute('aria-current', 'page');
+        if (link.dataset.edition === edition.slug) link.setAttribute('aria-current', 'location');
         else link.removeAttribute('aria-current');
       }
 
       this.syncLocale();
-
-      // Replace instead of push: Back leaves the time machine, not just the edition.
-      history.replaceState({ edition: edition.slug }, '', editionPath(edition));
     }
 
     private setStepLink(link: HTMLAnchorElement | null, target: Edition | undefined, index: number) {
       if (!link) return;
-      link.href = target ? editionPath(target) : editionPath(EDITIONS[index]);
+      link.href = editionFragment(target ?? EDITIONS[index]);
       if (target) {
         link.removeAttribute('aria-disabled');
         link.removeAttribute('tabindex');
@@ -299,8 +321,15 @@ const repo = `https://github.com/${SITE.handle}/${new URL(SITE.url).hostname}`;
       const lang: 'en' | 'sk' = document.documentElement.lang === 'sk' ? 'sk' : 'en';
       const image = this.querySelector<HTMLImageElement>('.snapshot-image img');
       if (image) image.alt = edition.alt[lang];
-      document.title = `${edition.title[lang]} · ${t('historyTitle', lang)} | ${SITE.title}`;
-      document.querySelector<HTMLMetaElement>('meta[name="description"]')?.setAttribute('content', edition.description[lang]);
+      const title = `${t('websiteTitle', lang)} | ${SITE.title}`;
+      const description = t('websiteIntro', lang);
+      document.title = title;
+      for (const meta of document.querySelectorAll('meta[property="og:title"], meta[name="twitter:title"]')) {
+        meta.setAttribute('content', title);
+      }
+      for (const meta of document.querySelectorAll('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]')) {
+        meta.setAttribute('content', description);
+      }
     }
 
     private async swapImage(image: HTMLImageElement, snapshot: HTMLElement, url: string, direction: number) {
@@ -334,6 +363,53 @@ const repo = `https://github.com/${SITE.handle}/${new URL(SITE.url).hostname}`;
 
 <style>
   history-editions { display: block; }
+
+  .website-hero { margin-bottom: 3rem; }
+  .website-hero p { margin-top: .9rem; font-size: 1rem; line-height: 1.6; }
+  .website-hero p a { color: var(--item); text-decoration: underline; text-underline-offset: .2em; }
+  .website-hero p a:hover { color: var(--hi); }
+  .website-badges { margin: 1rem 0 0; padding: 0; list-style: none; }
+  .website-badges .proj-lang { padding: .25rem .55rem; font-size: .75rem; }
+
+  .website-changelog { margin-bottom: 3rem; }
+  .website-changelog h2,
+  .edition-nav h2 {
+    margin: 0 0 1rem;
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: -.025em;
+  }
+  .website-changelog ol { margin: 0; padding: 0; list-style: none; }
+  .website-changelog li {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    gap: .5rem 1rem;
+    align-items: baseline;
+    padding: 1rem 0;
+    border-top: 1px solid var(--lo);
+  }
+  .website-changelog time {
+    color: var(--mid);
+    font-size: .8rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .website-changelog h3 { font-size: 1rem; font-weight: 600; }
+  .website-changelog p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    margin: .35rem 0 0;
+    color: var(--item);
+    font-size: .9rem;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 480px) {
+    .website-changelog li { grid-template-columns: 1fr; }
+    .website-changelog p { -webkit-line-clamp: 3; }
+  }
 
   /* A dated spine makes the four editions read as a sequence, not a card grid. */
   .timeline {
@@ -500,14 +576,6 @@ const repo = `https://github.com/${SITE.handle}/${new URL(SITE.url).hostname}`;
   .step-link:hover:not([aria-disabled]) { color: var(--hi); }
   .step-link:active:not([aria-disabled]) { scale: .97; }
   .step-link[aria-disabled] { opacity: .45; pointer-events: none; }
-  .step-count {
-    color: var(--mid);
-    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
-    font-size: 10px;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: .06em;
-    text-transform: lowercase;
-  }
 
   .lightbox {
     width: min(1120px, calc(100vw - 32px));
@@ -549,6 +617,5 @@ const repo = `https://github.com/${SITE.handle}/${new URL(SITE.url).hostname}`;
 
   @media (max-width: 480px) {
     .step-nav { flex-wrap: wrap; justify-content: center; }
-    .step-count { flex: 1 1 100%; order: -1; text-align: center; }
   }
 </style>

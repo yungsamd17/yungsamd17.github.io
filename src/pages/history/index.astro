@@ -1,6 +1,5 @@
 ---
-import WebsiteHistory from '../../components/WebsiteHistory.astro';
-import { EDITIONS } from '../../data/history';
----
+import { WEBSITE_PROJECT } from '../../data/history';
 
-<WebsiteHistory edition={EDITIONS[0]} />
+return Astro.redirect(WEBSITE_PROJECT.site, 301);
+---

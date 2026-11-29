@@ -1,16 +1,15 @@
+import { UI } from '../i18n/ui';
 import type { LocalizedText } from './site';
 
-export const HISTORY_PROJECT = {
-  title: 'Website Time Machine',
-  site: '/history/',
-  mono: 'TM',
-  projectIcon: '/projects/website-time-machine.svg',
-  iconBg: '#332526',
-  accent: '#ff8a80',
-  langs: ['HTML', 'CSS', 'Astro'],
+export const WEBSITE_PROJECT = {
+  title: UI.en.websiteTitle,
+  site: '/website/',
+  projectIcon: '/assets/website-avatar.png',
+  iconBg: 'transparent',
+  accent: '#f19167',
   desc: {
-    en: 'Four versions of my homepage from 2023 to 2026.',
-    sk: 'Štyri podoby mojej domovskej stránky z rokov 2023 až 2026.',
+    en: 'Browse earlier designs of this site and see what changed between versions.',
+    sk: 'Prezrite si staršie dizajny tejto stránky a zistite, čo sa medzi verziami zmenilo.',
   },
 };
 
@@ -23,12 +22,14 @@ interface Edition {
   description: LocalizedText;
   alt: LocalizedText;
   focus: string;
+  accent: string;
   light?: boolean;
 }
 
 export const EDITIONS: Edition[] = [
   {
     slug: 'early-web',
+    accent: '#7aafe8',
     date: '2023-04-05',
     label: '04.2023',
     revision: '201146d846af1d3a9095305514d72048c6e9fe26',
@@ -45,6 +46,7 @@ export const EDITIONS: Edition[] = [
   },
   {
     slug: 'first-portfolio',
+    accent: '#b69aee',
     date: '2024-02-13',
     label: '02.2024',
     revision: '10fb71081fd71415220e8b8d1b73c7a564522f02',
@@ -61,10 +63,11 @@ export const EDITIONS: Edition[] = [
   },
   {
     slug: 'minimal-site',
+    accent: '#6dc8aa',
     date: '2026-03-31',
     label: '03.2026',
     revision: '470bb36d26445ca27f3790c57b4200bae1cba654',
-    title: { en: 'Essentials, now on Astro', sk: 'Podstatné, teraz v Astre' },
+    title: { en: 'Essentials, now on Astro', sk: 'Prechod na Astro' },
     description: {
       en: 'The one-column layout moved to Astro with separate About, Projects and Links pages and theme and language switchers. This was the last look before the card redesign.',
       sk: 'Jednostĺpcové rozloženie prešlo na Astro so samostatnými stránkami O mne, Projekty a Odkazy a s prepínačmi témy a jazyka. Táto bola posledná podoba pred prepracovaním na karty.',
@@ -78,6 +81,7 @@ export const EDITIONS: Edition[] = [
   },
   {
     slug: 'card-redesign',
+    accent: '#ff8a80',
     date: '2026-11-25',
     label: '11.2026',
     revision: '880bde920038a4078a442b2036358182b158d0ca',
@@ -100,6 +104,6 @@ export function editionImage(edition: Edition, theme: 'dark' | 'light' = 'dark')
   return `/assets/history/${edition.slug}${suffix}.webp`;
 }
 
-export function editionPath(edition: Edition) {
-  return edition === EDITIONS[0] ? HISTORY_PROJECT.site : `${HISTORY_PROJECT.site}${edition.slug}/`;
+export function editionFragment(edition: Edition) {
+  return `#${edition.slug}`;
 }

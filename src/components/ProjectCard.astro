@@ -20,9 +20,10 @@ interface Props {
   stars?: number;
   siteLabel?: UIKey;
   titleLabel?: UIKey;
+  badges?: (string | { key: UIKey })[];
 }
 
-const { project, stars = 0, siteLabel = 'projSite', titleLabel } = Astro.props;
+const { project, stars = 0, siteLabel = 'projSite', titleLabel, badges = [] } = Astro.props;
 const iconPath = project.projectIcon ?? (project.icon?.startsWith('/') ? project.icon : undefined);
 const repoUrl = project.repo ? `https://github.com/${project.repo}` : undefined;
 const href = project.site ?? repoUrl;
@@ -90,6 +91,9 @@ const titleId = titleLabel ? `project-${titleLabel}` : undefined;
         )
       }
       {(project.langs ?? []).map((lang) => <span class="proj-lang">{lang}</span>)}
+      {badges.map((badge) => (
+        <span class="proj-lang">{typeof badge === 'string' ? badge : <Localized text={badge.key} />}</span>
+      ))}
     </div>
   </div>
 </div>

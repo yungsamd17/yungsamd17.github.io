@@ -39,13 +39,19 @@ const toIco = (images) => {
   return Buffer.concat([header, ...images.map(({ data }) => data)]);
 };
 
-// Each PNG uses the same transparent circular crop as the favicon.
+// The browser and home-screen icons use the same circular crop as the favicon.
 for (const [name, size] of [['apple-touch-icon', 180], ['icon-192', 192], ['icon-512', 512]]) {
   const data = await roundAvatar(size);
   await sharp(data)
     .png({ palette: true, quality: 90, compressionLevel: 9, effort: 10 })
     .toFile(`${ASSETS}/${name}.png`);
 }
+
+// The project card frame clips its own corners.
+await sharp(SOURCE)
+  .resize(144, 144)
+  .png({ palette: true, quality: 90, compressionLevel: 9, effort: 10 })
+  .toFile(`${ASSETS}/website-avatar.png`);
 
 const icoImages = [];
 for (const size of [16, 32, 48]) {

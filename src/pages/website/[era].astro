@@ -1,0 +1,12 @@
+---
+import { EDITIONS, WEBSITE_PROJECT, editionFragment } from '../../data/history';
+
+export function getStaticPaths() {
+  return EDITIONS.map((edition) => ({
+    params: { era: edition.slug },
+    props: { edition },
+  }));
+}
+
+return Astro.redirect(`${WEBSITE_PROJECT.site}${editionFragment(Astro.props.edition)}`, 301);
+---

@@ -1,0 +1,94 @@
+import type { LocalizedText } from './site';
+
+interface ChangelogEntry {
+  date: string;
+  title: LocalizedText;
+  description: LocalizedText;
+}
+
+const DESCRIPTION_LIMIT = 150;
+
+function truncateDescription(text: string): string {
+  const characters = Array.from(text);
+  if (characters.length <= DESCRIPTION_LIMIT) return text;
+
+  const excerpt = characters.slice(0, DESCRIPTION_LIMIT - 1).join('');
+  const completeWords = /\s/.test(characters[DESCRIPTION_LIMIT - 1])
+    ? excerpt
+    : excerpt.replace(/\s+\S+$/, '');
+  return `${completeWords.trimEnd()}…`;
+}
+
+export function changelogExcerpt(description: LocalizedText): LocalizedText {
+  return {
+    en: truncateDescription(description.en),
+    sk: truncateDescription(description.sk),
+  };
+}
+
+export const CHANGELOG: ChangelogEntry[] = [
+  {
+    date: '2026-11-29',
+    title: { en: 'Navigate from the breadcrumb', sk: 'Navigácia z hlavičky' },
+    description: {
+      en: 'Switch pages from the breadcrumb. Menus highlight the current page, theme and language.',
+      sk: 'Medzi stránkami sa dá prepínať z hlavičky. Ponuky zvýrazňujú aktuálnu stránku, tému aj jazyk.',
+    },
+  },
+  {
+    date: '2026-11-29',
+    title: { en: 'Consistent page headings', sk: 'Jednotné nadpisy stránok' },
+    description: {
+      en: 'Page headings match in size. The link below Projects makes my GitHub repositories easier to find.',
+      sk: 'Nadpisy stránok majú jednotnú veľkosť. Odkaz pod projektmi pomáha nájsť moje repozitáre na GitHube.',
+    },
+  },
+  {
+    date: '2026-11-29',
+    title: { en: 'Easier to revisit the website timeline', sk: 'Jednoduchší návrat k časovej osi stránky' },
+    description: {
+      en: 'Each design has its own color and link, with captions in both languages. Going back to Projects restores your scroll position.',
+      sk: 'Každý dizajn má vlastnú farbu, odkaz aj preložený popis. Po návrate na Projekty sa stránka zobrazí tam, kde ste skončili.',
+    },
+  },
+  {
+    date: '2026-11-29',
+    title: { en: 'A home for website updates', sk: 'Nové miesto pre zmeny na stránke' },
+    description: {
+      en: 'My Website collects past designs and recent changes. It has a new share preview, as do Extras and the 404 page.',
+      sk: 'Moja stránka zhromažďuje staršie dizajny a posledné zmeny. Pri zdieľaní má nový náhľad, rovnako ako Extra a stránka 404.',
+    },
+  },
+  {
+    date: '2026-11-27',
+    title: { en: 'Easier to use on a phone', sk: 'Pohodlnejšie používanie na mobile' },
+    description: {
+      en: 'Contribution dates are easier to tap. Swipe to clear the selection. The squares scale with the page when you zoom.',
+      sk: 'Dátumy v grafe sa ľahšie vyberajú dotykom. Potiahnutím sa výber zruší. Štvorčeky sa približujú spolu so stránkou.',
+    },
+  },
+  {
+    date: '2026-11-27',
+    title: { en: 'New site icons and link previews', sk: 'Nové ikony a náhľady odkazov' },
+    description: {
+      en: 'The site icon is now circular, and the homepage, Projects and Links have redesigned previews for sharing.',
+      sk: 'Ikona stránky je teraz kruhová. Domovská stránka, Projekty a Odkazy dostali nové náhľady pri zdieľaní.',
+    },
+  },
+  {
+    date: '2026-11-26',
+    title: { en: 'Browse past designs', sk: 'Prehliadanie starších dizajnov' },
+    description: {
+      en: 'Browse four archived homepages, open full-size screenshots and view the source for each version.',
+      sk: 'Prezrite si štyri staršie verzie domovskej stránky, snímky v plnej veľkosti a zdrojový kód každej verzie.',
+    },
+  },
+  {
+    date: '2026-11-16',
+    title: { en: 'A redesigned homepage', sk: 'Prepracovaná domovská stránka' },
+    description: {
+      en: 'The homepage brought back my bio and added featured project cards and a GitHub contribution graph.',
+      sk: 'Na domovskú stránku sa vrátil profil a pribudli karty vybraných projektov aj graf aktivity na GitHube.',
+    },
+  },
+];

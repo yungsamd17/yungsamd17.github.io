@@ -444,6 +444,7 @@ function initThemeTransitionPicker() {
 // The path is read from the swap event because on a history traversal the
 // URL has already changed by the time the events fire.
 let navToPath = '';
+let restoreProjectsOnBack = false;
 let reloadRestored = false;
 
 const SCROLL_STORE = 'scroll-positions';
@@ -1198,8 +1199,7 @@ function initPage() {
   initToastToggle();
   initAvatarEggToggle();
   initThemeTransitionPicker();
-  // Non-home pages always land at the top, including history
-  // navigations, so the browser's own scroll restoration is turned off.
+  // The site's navigation handlers manage scroll restoration.
   history.scrollRestoration = 'manual';
   // A reload (mobile pull-to-refresh included) restores the last recorded
   // offset instantly; a pull while already at the top records 0, so the page
@@ -1234,10 +1234,12 @@ document.addEventListener('astro:before-swap', (event) => {
   const fromPath = event.from.pathname;
   const toPath = event.to.pathname;
   navToPath = pageKey(toPath);
+  restoreProjectsOnBack = event.navigationType === 'traverse' && event.direction === 'back'
+    && pageKey(fromPath) === '/website' && navToPath === '/projects';
   // the falling-avatar easter egg never survives a navigation
   avatarRainStop?.();
   avatarRainStop = undefined;
-  // Only the homepage remembers its scroll position; other pages open at top.
+  // The homepage remembers its scroll position across visits.
   if (pageKey(fromPath) === '/') rememberScroll(fromPath, window.scrollY);
   clearTimeout(langSwitchTimer);
   langSwitchTimer = undefined;
@@ -1270,9 +1272,13 @@ document.addEventListener('astro:after-swap', () => {
   const toPath = navToPath || pageKey(location.pathname);
   navToPath = '';
 
-  // The homepage restores its remembered offset; every other page opens at
-  // the top. `instant` makes sure no animated scroll ever starts.
-  const target = pageKey(toPath) === '/' ? rememberedScroll(toPath) : 0;
+  // Astro has already restored the offset stored for the Projects history entry.
+  if (restoreProjectsOnBack) {
+    restoreProjectsOnBack = false;
+    return;
+  }
+
+  const target = toPath === '/' ? rememberedScroll(toPath) : 0;
   window.scrollTo({ top: target, left: 0, behavior: 'instant' });
 });
 

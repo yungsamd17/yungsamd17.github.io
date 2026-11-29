@@ -94,7 +94,7 @@ test('contribution graph revalidates data, dims tomorrow and hides later days', 
 });
 
 test('user-facing copy avoids em dashes', () => {
-  for (const path of ['src/data/site.ts', 'src/data/history.ts', 'src/i18n/ui.ts']) {
+  for (const path of ['src/data/site.ts', 'src/data/history.ts', 'src/data/changelog.ts', 'src/i18n/ui.ts']) {
     assert.ok(!/[—–]/.test(read(path)), `dash found in ${path}`);
   }
 });
@@ -131,7 +131,33 @@ test('build artifacts (when dist exists)', { skip: !existsSync(join(root, 'dist/
   for (const name of ['index', 'links', 'projects']) {
     assert.ok(existsSync(join(root, `dist/og/${name}.png`)), `missing OG card: ${name}`);
   }
+
+  const website = dist('website/index.html');
+  assert.ok(website.includes('id="changelog"') && website.includes('id="early-web"'));
+  const changelog = website.match(/<section class="website-changelog"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? '';
+  const displayedDates = [...changelog.matchAll(/<time datetime="([^"]+)"/g)].map((match) => match[1]);
+  const entryDates = [...read('src/data/changelog.ts').matchAll(/date: '(\d{4}-\d{2}-\d{2})'/g)].map((match) => match[1]);
+  assert.deepEqual(entryDates, [...entryDates].sort().reverse(), 'changelog entries must be newest first');
+  assert.deepEqual(displayedDates, entryDates.slice(0, 5), 'show only the five newest changelog entries');
+  assert.match(changelog, /<\/ol>\s*<a[^>]+href="https:\/\/github\.com\/yungsamd17\/yungsamd17\.github\.io\/commits\/main\/"/);
+  assert.ok(website.includes('data-current="early-web"'), 'the timeline should open on the first design');
+  assert.ok(website.includes('class="proj-meta website-badges"'));
+  assert.ok(!website.includes('class="website-jump"'));
+  assert.ok(website.includes('href="https://github.com/yungsamd17/yungsamd17.github.io"'));
+  assert.match(dist('projects/index.html'), /aria-labelledby="proj-other-heading">[\s\S]*?href="\/website\/"[\s\S]*?My Website/);
+  assert.ok(dist('history/index.html').includes('content="0;url=/website/"'));
+  for (const edition of ['early-web', 'first-portfolio', 'minimal-site', 'card-redesign']) {
+    assert.ok(website.includes(`href="#${edition}" data-edition="${edition}"`));
+    for (const route of ['website', 'history']) {
+      assert.ok(dist(`${route}/${edition}/index.html`).includes(`content="0;url=/website/#${edition}"`));
+    }
+  }
+
   const sitemap = dist('sitemap-0.xml');
   assert.ok(!sitemap.includes('/extras/'), 'extras must stay out of the sitemap');
+  assert.ok(!sitemap.includes('/history/'), 'legacy redirects must stay out of the sitemap');
+  assert.ok(sitemap.includes('/website/'), 'My Website must be in the sitemap');
+  assert.ok(!sitemap.includes('/website/early-web/'), 'edition redirects must stay out of the sitemap');
+  assert.ok(dist('404.html').includes('name="robots" content="noindex"'), '404 must stay out of search results');
   assert.ok(!dist('index.html').includes('data-redesign'));
 });

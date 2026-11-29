@@ -1,15 +1,12 @@
 ---
-import WebsiteHistory from '../../components/WebsiteHistory.astro';
-import { EDITIONS } from '../../data/history';
+import { EDITIONS, WEBSITE_PROJECT, editionFragment } from '../../data/history';
 
 export function getStaticPaths() {
-  return EDITIONS.slice(1).map((edition) => ({
+  return EDITIONS.map((edition) => ({
     params: { era: edition.slug },
     props: { edition },
   }));
 }
 
-const { edition } = Astro.props;
+return Astro.redirect(`${WEBSITE_PROJECT.site}${editionFragment(Astro.props.edition)}`, 301);
 ---
-
-<WebsiteHistory edition={edition} />

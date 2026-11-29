@@ -8,7 +8,10 @@ export default defineConfig({
   compressHTML: false,
   integrations: [
     sitemap({
-      filter: (page) => !page.endsWith('/extras/'),
+      filter: (page) => {
+        const path = new URL(page).pathname.replace(/\/$/, '');
+        return path !== '/extras' && path !== '/history' && !path.startsWith('/history/') && !path.startsWith('/website/');
+      },
     }),
   ],
   vite: {
