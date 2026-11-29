@@ -40,11 +40,10 @@ export interface FeaturedLink {
   title: string;
   desc: LocalizedText;
   href: string;
-  icon: IconName;
   /** Languages/tech used */
   langs?: string[];
   /** Project icon shown on the project card (public path) */
-  projectIcon?: string;
+  projectIcon: string;
   /** Glow accent colour for the project card */
   accent?: string;
   /** Live site URL (for projects page) */
@@ -64,7 +63,6 @@ export const FEATURED: FeaturedLink[] = [
     href: 'https://yungsamd17.github.io/Twitch-Live/',
     site: 'https://yungsamd17.github.io/Twitch-Live/',
     repo: 'yungsamd17/Twitch-Live',
-    icon: 'twitch',
     langs: ['Web', 'JS', 'Twitch', 'Extension'],
     projectIcon: '/projects/twitch-live.svg',
     accent: '#8531ff',
@@ -77,7 +75,6 @@ export const FEATURED: FeaturedLink[] = [
     },
     href: 'https://github.com/yungsamd17/singlenote',
     repo: 'yungsamd17/singlenote',
-    icon: 'android',
     langs: ['Kotlin', 'Android', 'Notes'],
     projectIcon: '/projects/singlenote.svg',
     accent: '#a78bfa',
@@ -91,7 +88,6 @@ export const FEATURED: FeaturedLink[] = [
     githubOrg: true,
     href: 'https://s17labs.github.io',
     site: 'https://s17labs.github.io',
-    icon: 'flask',
     projectIcon: '/projects/s17-labs.svg',
     accent: '#f53f35',
   },
@@ -193,19 +189,18 @@ export const PROJECTS: Project[] = [
 
 export interface LinkItem {
   platform: string;
-  username: string;
   href: string;
   icon: IconName;
   copy?: string;
 }
 
 export const LINKS: LinkItem[] = [
-  { platform: 'GitHub', username: 'yungsamd17', href: 'https://github.com/yungsamd17', icon: 'github' },
-  { platform: 'X/Twitter', username: 'yungsamd17', href: 'https://x.com/yungsamd17', icon: 'x' },
-  { platform: 'Twitch', username: 'yungsamd17', href: 'https://twitch.tv/yungsamd17', icon: 'twitch' },
-  { platform: 'Discord', username: 'yungsamd17', href: 'https://discord.com/users/402083911053869056', icon: 'discord' },
-  { platform: 'YouTube', username: 'yungsamd17', href: 'https://youtube.com/@yungsamd17', icon: 'youtube' },
-  { platform: 'Spotify', username: 'yungsamd17', href: 'https://open.spotify.com/user/samuelfackejoff?si=35znygTDQQ6Avm89RWI1zg', icon: 'spotify' },
-  { platform: 'Ko-fi', username: 'yungsamd17', href: 'https://ko-fi.com/yungsamd17', icon: 'coffee' },
-  { platform: 'Email', username: 'yungsamd@proton.me', href: 'mailto:yungsamd@proton.me', icon: 'mail', copy: 'yungsamd@proton.me' },
+  { platform: 'GitHub', href: 'https://github.com/yungsamd17', icon: 'github' },
+  { platform: 'X/Twitter', href: 'https://x.com/yungsamd17', icon: 'x' },
+  { platform: 'Twitch', href: 'https://twitch.tv/yungsamd17', icon: 'twitch' },
+  { platform: 'Discord', href: 'https://discord.com/users/402083911053869056', icon: 'discord' },
+  { platform: 'YouTube', href: 'https://youtube.com/@yungsamd17', icon: 'youtube' },
+  { platform: 'Spotify', href: 'https://open.spotify.com/user/samuelfackejoff?si=35znygTDQQ6Avm89RWI1zg', icon: 'spotify' },
+  { platform: 'Ko-fi', href: 'https://ko-fi.com/yungsamd17', icon: 'coffee' },
+  { platform: 'Email', href: 'mailto:yungsamd@proton.me', icon: 'mail', copy: 'yungsamd@proton.me' },
 ];

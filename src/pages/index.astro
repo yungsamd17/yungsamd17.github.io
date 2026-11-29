@@ -119,11 +119,7 @@ if (!hadBirthday) age--;
           style={item.accent ? `--accent:${item.accent}` : undefined}
         >
           <div class="featured-icon-wrap">
-            {item.projectIcon ? (
-              <img class="featured-icon" src={item.projectIcon} alt="" loading="eager" decoding="async" width="48" height="48" />
-            ) : (
-              <Icon name={item.icon} size={24} />
-            )}
+            <img class="featured-icon" src={item.projectIcon} alt="" loading="eager" decoding="async" width="48" height="48" />
           </div>
           <div class="featured-content">
             <span class="featured-title">

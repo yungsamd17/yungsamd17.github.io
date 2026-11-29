@@ -138,7 +138,7 @@ Shared site content lives in **`src/data/site.ts`**:
 - `SITE` — name, handle, email, birth date
 - `SITE_PAGES` — main page routes and their label keys in `src/i18n/ui.ts`
 - `SOCIALS` — home page social icons
-- `FEATURED` — featured project cards on home
+- `FEATURED` — featured project cards on home, each with a `projectIcon` path
 - `PROJECTS` — cards on `/projects`
 - `LINKS` — rows on `/links`
 

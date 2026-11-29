@@ -28,7 +28,7 @@ async function fetchStars(slug: string): Promise<RepoStats> {
 }
 
 // Featured projects to also show on the projects page (Twitch Live, Singlenote) — excluding s17 Labs org
-const FEATURED_PROJECTS = FEATURED.filter((f) => f.title !== 's17 Labs' && f.projectIcon);
+const FEATURED_PROJECTS = FEATURED.filter((f) => f.title !== 's17 Labs');
 const allProjects = [...FEATURED_PROJECTS, ...PROJECTS];
 
 // Finished or no longer maintained — kept here for the record.
