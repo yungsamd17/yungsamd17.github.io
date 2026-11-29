@@ -9,6 +9,7 @@ Documentation for [yungsamd17.github.io](https://yungsamd17.github.io) - Sam's p
 - [Content Editing](#content-editing)
 - [Design System](#design-system)
 - [Experimental Options](#experimental-options)
+- [Toolbar](#toolbar)
 - [Theme System](#theme-system)
 - [Translation System](#translation-system)
 - [Toasts](#toasts)
@@ -16,7 +17,7 @@ Documentation for [yungsamd17.github.io](https://yungsamd17.github.io) - Sam's p
 - [Scroll Behavior](#scroll-behavior)
 - [Contribution Graph](#contribution-graph)
 - [GitHub Stars on /projects](#github-stars-on-projects)
-- [Website Time Machine](#website-time-machine)
+- [My Website and Changelog](#my-website-and-changelog)
 - [Adding a New Language](#adding-a-new-language)
 - [Easter Eggs](#easter-eggs)
 - [404 Page](#404-page)
@@ -36,7 +37,7 @@ Documentation for [yungsamd17.github.io](https://yungsamd17.github.io) - Sam's p
 | [Tailwind CSS 4](https://tailwindcss.com) | Utility-first styling with `@theme` tokens |
 | [TypeScript](https://www.typescriptlang.org) | Strict typing across data, i18n and scripts |
 | [@fontsource-variable/inter](https://fontsource.org/fonts/inter) | Self-hosted Inter, no font CDN |
-| [GitHub Actions](https://github.com/features/actions) | Build & deploy on every push |
+| [GitHub Actions](https://github.com/features/actions) | Build and deploy on pushes to `main` |
 
 ---
 
@@ -55,10 +56,11 @@ yungsamd17.github.io/
 │   │   ├── logo.jpg            # source for the generated site icons
 │   │   ├── favicon.ico         # transparent circular favicon (16, 32 and 48px)
 │   │   ├── apple-touch-icon.png / icon-192.png / icon-512.png
-│   │   └── history/            # Website Time Machine screenshots
+│   │   ├── website-avatar.png  # square avatar for the My Website project card
+│   │   └── history/            # archived homepage screenshots
 │   ├── site.webmanifest
 │   ├── robots.txt
-│   ├── projects/            # project icons (SVG)
+│   ├── projects/            # SVG project icons
 │   └── downloader/          # BetterDiscord downloader tool (vanilla JS)
 ├── src/
 │   ├── components/
@@ -67,9 +69,14 @@ yungsamd17.github.io/
 │   │   ├── Footer.astro
 │   │   ├── Icon.astro          # Inline SVG renderer (paths live in src/icons.ts)
 │   │   ├── LangToggle.astro    # Language toggle button
-│   │   └── ThemeToggle.astro
+│   │   ├── ProjectCard.astro   # Shared card for the Projects page
+│   │   ├── SiteToolbar.astro   # Breadcrumb page picker, theme and language
+│   │   ├── ThemeToggle.astro
+│   │   └── WebsiteHistory.astro # My Website, changelog and edition viewer
 │   ├── data/
-│   │   └── site.ts             # All content: socials, featured, projects, links
+│   │   ├── changelog.ts        # Dated site changes in English and Slovak
+│   │   ├── history.ts          # Website editions and My Website project card
+│   │   └── site.ts             # Site identity, main routes, projects and links
 │   ├── i18n/
 │   │   └── ui.ts               # UI strings (en / sk)
 │   ├── icons.ts                # SVG path data + IconName union type
@@ -83,6 +90,8 @@ yungsamd17.github.io/
 │   │   ├── links.astro         # Link-in-bio page (+ copy-email button)
 │   │   ├── extras.astro        # Experimental options (excluded from sitemap)
 │   │   ├── 404.astro
+│   │   ├── website/            # My Website and redirects for old edition paths
+│   │   ├── history/            # Redirects for the former timeline URLs
 │   │   └── og/[slug].png.ts    # Dynamic 1200×630 OG share cards (sharp)
 │   ├── scripts/
 │   │   └── app.ts              # Client JS: theme, lang, toasts, age, easter eggs
@@ -116,6 +125,7 @@ npm run dev     # dev server at localhost:4321 with hot reload
 
 ```bash
 npm run build      # production build → dist/
+npm test           # checks source and generated pages
 npm run preview    # serve dist/ locally to verify the build
 ```
 
@@ -123,9 +133,10 @@ npm run preview    # serve dist/ locally to verify the build
 
 ## Content Editing
 
-Almost all content lives in **`src/data/site.ts`**:
+Shared site content lives in **`src/data/site.ts`**:
 
 - `SITE` — name, handle, email, birth date
+- `SITE_PAGES` — main page routes and their label keys in `src/i18n/ui.ts`
 - `SOCIALS` — home page social icons
 - `FEATURED` — featured project cards on home
 - `PROJECTS` — cards on `/projects`
@@ -135,7 +146,7 @@ A project entry accepts a few optional extras:
 
 | Field | Purpose |
 |-------|---------|
-| `projectIcon` | SVG icon shown on the project card (path under `public/`) |
+| `projectIcon` | SVG or raster icon shown on the project card (path under `public/`) |
 | `icon` | Icon path (starting with `/`) used when there is no `projectIcon` |
 | `mono` | Monogram text for icon-less cards (defaults to the first letter) |
 | `iconBg` | Overrides the icon tile background |
@@ -157,7 +168,7 @@ Tokens live in `src/styles/global.css` and are mapped into Tailwind via `@theme 
 | `--bg` | `#0e0e10` | `#e8e8ec` | Page background |
 | `--accent` | `#ff8a80` | `#ff8a80` | Brand coral |
 | `--hi` | `#e8e8ec` | `#1a1a1a` | Primary text |
-| `--mid` | `#6a6a72` | `#6a6a72` | Secondary text |
+| `--mid` | `#808088` | `#62626a` | Secondary text |
 | `--lo` | `#32323a` | `#c8c8d0` | Borders, elevated surfaces |
 | `--dim` | `#2a2a3080` | `#fafafa80` | Card backgrounds |
 | `--item` | `#a0a0a8` | `#4a4a4a` | Link/text items |
@@ -195,6 +206,14 @@ The theme switch transition is picked separately, with an accessible radio group
 | `circle` | Clip-path circle growing out of the theme button (~500ms) |
 
 `crossfade` and `circle` need `document.startViewTransition`; without it, or with `prefers-reduced-motion: reduce`, the switch falls back to instant rather than a half-animated page.
+
+---
+
+## Toolbar
+
+On Home, click the handle to open the page picker. On another page, click the current page name. The handle links back to Home. The picker includes home, projects, links, website and extras. Register new main pages in `SITE_PAGES` in `src/data/site.ts`.
+
+The breadcrumb, Theme and Language menus share one set of hover, press and open states. The page menu highlights the current route, the Theme menu highlights the chosen mode, and the Language menu highlights the active language. Use the arrow keys to move through an open menu, Enter or Space to choose, or Escape to return focus to the trigger.
 
 ---
 
@@ -237,7 +256,7 @@ Language selection flow:
 2. **Manual switch:** pick a language from the toolbar's language dropdown (`en` ↔ `sk`)
 3. **Persistence:** `localStorage['lang']` always wins over detection on later visits
 
-Switching only sets `<html lang>` + storage — zero content swapping, works without JS after first choice.
+Switching sets `<html lang>` and saves the choice. CSS reveals the matching text, while JavaScript updates screen-reader labels, selected menu states and the document title where it is localized.
 
 The tagline rotates through two phrases per language every 8 seconds and fades between them; the rotation restarts when the language changes.
 
@@ -269,7 +288,7 @@ The Email row on `/links` has a copy button next to the mailto link. `app.ts` bi
 Navigation scrolling is fully instant — no animated scroll-to-top and no animated scroll restore.
 
 - `history.scrollRestoration` is set to `manual` before the first paint, so the browser never restores a stale offset by itself.
-- Only the **homepage** remembers where it was left. The offset is stored per normalized path in `sessionStorage['scroll-positions']` and restored on the next visit; every other page opens at the top.
+- The **homepage** remembers where it was left on the next visit using `sessionStorage['scroll-positions']`. Back from **My Website** to **Projects** restores the position of that Projects history entry. Other pages open at the top.
 - On reload the page stays hidden (`html { visibility: hidden }`) until the remembered offset is restored, with a 300ms fallback that reveals it if the script never runs — this prevents the stale-position flash on pull-to-refresh.
 
 ---
@@ -298,9 +317,13 @@ Projects with a `repo: 'owner/name'` field in `site.ts` get a live star count.
 
 ---
 
-## Website Time Machine
+## My Website and Changelog
 
-`/history/` presents four archived homepages (2023–2026) as a timeline of dated stops. Each stop carries a thumbnail cropped from its own snapshot; selecting one — or the previous/next controls under the figure — swaps the caption, screenshot, source revision, page title and meta description in place. Each selection replaces the current URL with `replaceState`, so Back and Forward leave the time machine instead of stepping through editions. Plain links and modified clicks still perform a normal page load, so every edition works without JavaScript.
+The **Other** section on Projects links to **My Website** at `/website/`. Its card uses the square avatar and shows **Since 2023**, **Astro** and **Open source**. The page introduces the site, links to the source repository, shows the five newest changelog entries and presents four homepage designs from 2023 to 2026. The link below the changelog opens the full commit history on GitHub.
+
+When making a user-facing site change, add a dated entry to the top of `src/data/changelog.ts` with a title and description in English and Slovak. Update an existing entry if it covers the same change. Keep older entries in the file. The page caps descriptions at 150 characters per language and three lines on mobile or two on wider screens. Longer descriptions end with an ellipsis.
+
+The timeline starts on the first design. Selecting an edition or using the previous and next controls swaps its caption, screenshot and source revision in place. The caption and image alt text follow the active language. Each edition uses a fragment such as `/website/#early-web`, which selects that design when opened. Existing edition paths under `/history/` and `/website/` redirect to the corresponding fragment.
 
 The screenshot opens in a native `<dialog>` at full size; Escape or a backdrop click closes it and focus returns to the opener. The directional slide that accompanies a swap is skipped under `prefers-reduced-motion` or the "Page load text animations" opt-out in `/extras`.
 
@@ -308,7 +331,7 @@ Previews follow the site's resolved theme: an edition with `light: true` ships `
 
 The first edition keeps the original 2023 blog, whose later form looked too much like the portfolio version; the other editions show their last form before the next rebuild. Labels stay the year each design first appeared.
 
-Editions live in `src/data/history.ts`. To add one, append an entry with `slug`, `date`, `label`, `revision`, `title`, `description`, `alt` and `focus`, then place `public/assets/history/<slug>.webp` (1120×740) beside the others. The first entry is `/history/`; every later entry gets `/history/<slug>/`. UI labels are the `history*` keys in `src/i18n/ui.ts` and need both English and Slovak.
+Editions live in `src/data/history.ts`. To add one, append an entry with `slug`, `date`, `label`, `revision`, `title`, `description`, `alt`, `focus` and `accent`, then place `public/assets/history/<slug>.webp` (1120×740) beside the others. The accent colors the selected timeline row, dot and preview glow. The first entry is shown at `/website/`. Every entry is addressable at `/website/#<slug>`. The `website*` and `history*` UI keys in `src/i18n/ui.ts` have English and Slovak labels.
 
 ---
 
@@ -329,7 +352,7 @@ Example: French (`fr`).
    ```
 4. **`src/components/BaseHead.astro`** — extend the browser-language detection (`l?.toLowerCase().startsWith('sk')` → include `'fr'`)
 5. **`src/scripts/app.ts`** — extend `currentLang()` and the `data-lang-value` handler in `initLang()` to cover the third language
-6. **Files with `data-lang` blocks** (pages `index.astro`, `projects.astro`, `links.astro`, `extras.astro`, `404.astro` and components `Contributions.astro`, `SiteToolbar.astro`, `ThemeToggle.astro`) — duplicate every marked block with `data-lang="fr"`
+6. **Localized content** — extend `Localized.astro` and the explicit `data-lang` blocks. Add translations to `src/data/history.ts` and `src/data/changelog.ts`, and extend the date formatter and caption switching in `WebsiteHistory.astro`.
 
 ---
 
@@ -356,9 +379,9 @@ The page is marked `<meta name="robots" content="noindex">` (the `noindex` prop 
 
 ## Dynamic OG Images
 
-`src/pages/og/[slug].png.ts` prerenders 1200×630 share cards for `/`, `/projects` and `/links` using sharp. The copy comes from `SITE` and `UI.en` so the cards stay in sync with the pages. Each card puts the handle and site URL in the top corners, with the circular avatar beside the title and short description. The homepage uses Sam’s name and the homepage tagline. `BaseHead.astro` maps each route to its card and upgrades `twitter:card` to `summary_large_image`; any other route (e.g. `/extras`) uses the circular site icon with a `summary` card.
+`src/pages/og/[slug].png.ts` prerenders 1200×630 share cards for the homepage, Projects, Links, My Website, Extras and 404 using sharp. Each card shows the handle and site URL in the top corners. The homepage uses Sam’s name and the homepage tagline. My Website has a card featuring the current design screenshot. The other cards feature the circular avatar.
 
-`docs/assets/og/` holds copies of the three generated cards for documentation, one per live OG route. An old `/about` card is not shipped because there is no about page.
+`BaseHead.astro` maps pages to their cards and sets `twitter:card` to `summary_large_image`. The generated images live under `/og/`, and `docs/assets/og/` holds reference copies of all six cards.
 
 Example — home page card (`docs/assets/og/`):
 
@@ -370,7 +393,7 @@ Share cards render glyphs from the same bundled Inter Variable font as the site.
 
 ## Icons & Manifest
 
-`npm run build` runs `scripts/generate-icons.mjs` to render the transparent circular icons from `public/assets/logo.jpg`. The shared page head and downloader link to the multi-size favicon and 180×180 Apple touch icon. The manifest uses the 192×192 and 512×512 PNGs, and the homepage avatar and avatar rain reuse the 192×192 PNG.
+`npm run build` runs `scripts/generate-icons.mjs` to render the transparent circular icons from `public/assets/logo.jpg`. The shared page head and downloader link to the multi-size favicon and 180×180 Apple touch icon. The manifest uses the 192×192 and 512×512 PNGs, and the homepage avatar and avatar rain reuse the 192×192 PNG. The same script generates the square `website-avatar.png` for the My Website project card, whose frame rounds its corners.
 
 Project icons live in `public/projects/` as SVG (small and crisp at any size).
 
@@ -390,7 +413,7 @@ Automatic via **`.github/workflows/deploy.yml`** (official `withastro/action`):
 2. Manual runs possible via **Actions → Deploy to GitHub Pages → Run workflow**
 3. One-time setup: repo **Settings → Pages → Source → GitHub Actions**
 
-Sitemap is generated at `/sitemap-index.xml` by `@astrojs/sitemap` (the `/extras/` lab is excluded from it).
+Sitemap is generated at `/sitemap-index.xml` by `@astrojs/sitemap` (the `/extras/` lab and legacy timeline redirects are excluded).
 
 ---
 

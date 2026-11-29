@@ -10,9 +10,11 @@ Sam (@yungsamd17) maintains [this personal site](https://yungsamd17.github.io) w
 
 ## Site conventions
 
-- `src/pages/` serves the homepage, projects, links, extras, the custom 404 and generated OG images. The homepage includes a GitHub contribution calendar, and the projects page shows GitHub star counts.
+- `src/pages/` serves the homepage, projects, links, My Website, extras, the custom 404 and generated OG images. My Website includes the changelog and design timeline. The homepage includes a GitHub contribution calendar, and the projects page shows GitHub star counts.
 - Keep site identity and shared content in `src/data/site.ts`. Keep UI strings in `src/i18n/ui.ts` and add matching English and Slovak keys.
-- `BaseLayout.astro` renders the shared toolbar and footer. The toolbar holds the theme and language controls, with client-side behavior in `src/scripts/app.ts`.
+- Register new main pages in `SITE_PAGES` in `src/data/site.ts` so they appear in the breadcrumb menu.
+- Update `src/data/changelog.ts` as part of every user-facing site change. Add a dated entry at the top with a concise English and Slovak title and description, or update an entry already covering the same change. Aim for 150 characters or fewer per description. Keep older entries in the file. The website shows only the five newest.
+- `BaseLayout.astro` renders the shared toolbar and footer. The toolbar holds the breadcrumb page picker and the theme and language controls, with client-side behavior in `src/scripts/app.ts`.
 - Edit `public/assets/logo.jpg` to update generated icons. The prebuild script regenerates them with sharp. Postbuild publishes the clean `/404/` route alongside GitHub Pages' root `404.html`.
 - Keep the downloader in `public/downloader/` framework-free. `/extras/` is publicly reachable and excluded from the sitemap. Preserve `compressHTML: false` and `trailingSlash: 'ignore'` in `astro.config.mjs`.
 
