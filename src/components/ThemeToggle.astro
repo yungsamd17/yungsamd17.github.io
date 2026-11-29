@@ -8,7 +8,8 @@ import { t } from '../i18n/ui';
     type="button"
     data-theme-toggle
     aria-label={t('themeToggle')}
-    title="Toggle theme"
+    title={t('themeToggle')}
+    data-i18n-label="themeToggle"
     class="theme-toggle"
     aria-haspopup="menu"
     aria-expanded="false"
@@ -23,7 +24,7 @@ import { t } from '../i18n/ui';
       <Icon name="moon" size={16} />
     </span>
   </button>
-  <div class="menu-panel" role="menu" aria-label={t('themeToggle')}>
+  <div class="menu-panel" role="menu" aria-label={t('themeToggle')} data-i18n-label="themeToggle">
     <button type="button" role="menuitemradio" aria-checked="false" class="menu-item" data-theme-value="light">
       <Icon name="sun" size={14} />
       <span data-lang="en">Light</span>

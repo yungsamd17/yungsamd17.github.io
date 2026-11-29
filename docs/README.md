@@ -68,6 +68,7 @@ yungsamd17.github.io/
 │   │   ├── Footer.astro
 │   │   ├── Icon.astro          # Inline SVG renderer (paths live in src/icons.ts)
 │   │   ├── LangToggle.astro    # Language toggle button
+│   │   ├── Localized.astro     # Renders English and Slovak text
 │   │   ├── ProjectCard.astro   # Shared card for the Projects page
 │   │   ├── SiteToolbar.astro   # Breadcrumb page picker, theme and language
 │   │   ├── ThemeToggle.astro
@@ -254,7 +255,7 @@ Language selection flow:
 2. **Manual switch:** pick a language from the toolbar's language dropdown (`en` ↔ `sk`)
 3. **Persistence:** `localStorage['lang']` always wins over detection on later visits
 
-Switching sets `<html lang>` and saves the choice. CSS reveals the matching text, while JavaScript updates screen-reader labels, selected menu states and the document title where it is localized.
+Switching sets `<html lang>` and saves the choice. CSS reveals the matching text. JavaScript updates selected menu states, tooltips and accessibility labels. Use `data-i18n-label` with the corresponding UI key for controls with localized `aria-label` and `title` attributes.
 
 The tagline rotates through two phrases per language every 8 seconds and fades between them; the rotation restarts when the language changes.
 
@@ -277,7 +278,7 @@ Manual theme/language changes confirm themselves with a solid, card-rounded toas
 
 ## Links Page: Copy Email
 
-The Email row on `/links` has a copy button next to the mailto link. `app.ts` binds `navigator.clipboard.writeText` to any `[data-copy]` element and confirms via toast (localized, with a failure fallback). The button's `aria-label` follows the active language via `updateToggleLabels()`.
+The Email row on `/links` has a copy button next to the mailto link. `app.ts` uses the Clipboard API when available and falls back to copying from a temporary textarea. The button and its result message follow the selected language.
 
 ---
 

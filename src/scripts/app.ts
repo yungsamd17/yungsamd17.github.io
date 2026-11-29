@@ -1,4 +1,5 @@
-import { t } from '../i18n/ui';
+import { t, type UIKey } from '../i18n/ui';
+import { STAR_FILLED_PATH } from '../icons';
 import { SITE } from '../data/site';
 import { contributionSignature, fetchContributions, type ContributionsData } from '../lib/contributions';
 
@@ -167,16 +168,20 @@ function applyTheme(mode: ThemeMode) {
   transition.finished.then(cleanup, cleanup);
 }
 
-function updateToggleLabels() {
+function updateLocalizedLabels() {
   const lang = currentLang();
-  document.querySelectorAll('[data-theme-toggle]').forEach((el) => el.setAttribute('aria-label', t('themeToggle', lang)));
-  document.querySelectorAll('[data-lang-toggle]').forEach((el) => el.setAttribute('aria-label', t('langToggle', lang)));
+  document.querySelectorAll<HTMLElement>('[data-i18n-label]').forEach((el) => {
+    const label = t(el.dataset.i18nLabel as UIKey, lang);
+    el.setAttribute('aria-label', label);
+    if (el.hasAttribute('title')) el.title = label;
+  });
   document.querySelectorAll<HTMLElement>('[data-lang-value]').forEach((option) => {
     option.setAttribute('aria-checked', String(option.dataset.langValue === lang));
   });
-  document.querySelectorAll<HTMLElement>('[data-copy]').forEach((btn) => {
-    btn.setAttribute('aria-label', t('copyEmail', lang));
+  document.querySelectorAll('[data-nf-digit]').forEach((digit, index) => {
+    digit.setAttribute('aria-label', `${t('notFoundPopDigit', lang)} ${index + 1}`);
   });
+  document.querySelectorAll<HTMLElement>('.proj-stat[data-stars]').forEach(updateStarLabel);
 }
 
 /**
@@ -578,7 +583,7 @@ function applyContributions(grid: HTMLElement, data: ContributionsData) {
   const main = grid.parentElement;
   const monthsEl = main?.querySelector<HTMLElement>('.rd-contrib-months') ?? null;
   const totalEl = grid.closest('.rd-contrib-section')?.querySelector<HTMLElement>('.rd-head-total') ?? null;
-  const chartEl = grid.closest<HTMLElement>('.rd-contrib');
+  const rangeEl = grid.closest('.rd-contrib-section')?.querySelector('[data-contrib-range]');
 
   main?.style.setProperty('--weeks', String(weeks.length));
   if (monthsEl) {
@@ -615,7 +620,7 @@ function applyContributions(grid: HTMLElement, data: ContributionsData) {
   grid.replaceChildren(cells);
 
   if (totalEl) totalEl.textContent = data.total.toLocaleString('en-US');
-  chartEl?.setAttribute('aria-label', `GitHub contributions, ${data.from} to ${data.to}`);
+  if (rangeEl) rangeEl.textContent = `${data.from} / ${data.to}`;
   updateContribDayVisibility();
 }
 
@@ -942,7 +947,7 @@ function initLang() {
         const doSwitch = () => {
           root.lang = next;
           setStorage('lang', next);
-          updateToggleLabels();
+          updateLocalizedLabels();
           taglineIndex = 0;
           // leave the tagline un-animated so it is already visible while the
           // page fades back in; rotation restarts with the first cycle
@@ -1015,9 +1020,6 @@ function updateAge() {
   });
 }
 
-const STAR_FILLED_PATH =
-  'M 11.47 3.08 Q 12.00 2.00 12.53 3.08 L 14.56 7.18 Q 15.09 8.26 16.28 8.43 L 20.81 9.10 Q 22.00 9.27 21.14 10.11 L 17.86 13.30 Q 17.00 14.14 17.20 15.32 L 17.98 19.97 Q 18.18 21.15 17.13 20.57 L 13.05 18.35 Q 12.00 17.77 10.94 18.33 L 6.88 20.46 Q 5.82 21.02 6.02 19.84 L 6.80 15.32 Q 7.00 14.14 6.14 13.30 L 2.86 10.11 Q 2.00 9.27 3.19 9.10 L 7.72 8.43 Q 8.91 8.26 9.44 7.18 Z';
-
 const STARS_CACHE_KEY = 'stars-cache';
 const STARS_TTL = 6 * 60 * 60 * 1000;
 
@@ -1038,9 +1040,18 @@ function writeStarsCache(cache: Record<string, { at: number; stars: number }>) {
   } catch {}
 }
 
+function updateStarLabel(stat: HTMLElement) {
+  const label = t('githubStars', currentLang());
+  stat.title = `${stat.dataset.stars} ${label}`;
+  const suffix = stat.querySelector('.sr-only');
+  if (suffix) suffix.textContent = ` ${label}`;
+}
+
 function setStatStars(stat: HTMLElement, stars: number) {
-  stat.title = `${stars.toLocaleString('en-US')} GitHub stars`;
-  stat.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${STAR_FILLED_PATH}"/></svg>${stars.toLocaleString('en-US')}<span class="sr-only"> GitHub stars</span>`;
+  const count = stars.toLocaleString('en-US');
+  stat.dataset.stars = count;
+  stat.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${STAR_FILLED_PATH}"/></svg>${count}<span class="sr-only"></span>`;
+  updateStarLabel(stat);
 }
 
 async function initProjectStars() {
@@ -1090,9 +1101,7 @@ async function initProjectStars() {
       if (!title) return;
       const existing = card.querySelector<HTMLElement>('.proj-stat');
       if (existing) {
-        // update only if the value actually changed
-        const current = parseInt(existing.textContent?.replace(/[^0-9]/g, '') || '0', 10);
-        if (current !== stars) setStatStars(existing, stars);
+        if (existing.dataset.stars !== stars.toLocaleString('en-US')) setStatStars(existing, stars);
       } else {
         const stat = document.createElement('span');
         stat.className = 'proj-stat';
@@ -1126,14 +1135,13 @@ function initPage() {
   // Reveal the page now that the scroll position is correct.
   document.documentElement.style.visibility = '';
   initLang();
-  updateToggleLabels();
+  updateLocalizedLabels();
   initCopyButtons();
   updateAge();
   initTagline();
   initContributions();
   initContributionTooltip();
   void initProjectStars();
-  // Navigation scroll is handled in the swap handlers: instantly, no animation.
 }
 
 document.addEventListener('astro:before-swap', (event) => {

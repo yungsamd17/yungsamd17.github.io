@@ -1,11 +1,11 @@
 ---
+import Localized from './Localized.astro';
 import { SITE } from '../data/site';
 import { t } from '../i18n/ui';
 import { fetchContributions, contributionSignature } from '../lib/contributions';
 
 const data = await fetchContributions(SITE.handle);
 const sig = data ? contributionSignature(data) : '';
-const chartLabel = data ? `GitHub contributions, ${data.from} to ${data.to}` : 'GitHub contributions';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const shortDate = (iso: string) => {
   const [, month, day] = iso.split('-');
@@ -45,7 +45,11 @@ const monthlyTotals = data
         </a>
       </h2>
 
-      <div class="rd-contrib" role="img" aria-label={chartLabel} aria-describedby="contrib-data">
+      <div class="sr-only" id="contrib-label">
+        <Localized text="contribChart" />
+        <span data-contrib-range>{data.from} / {data.to}</span>
+      </div>
+      <div class="rd-contrib" role="img" aria-labelledby="contrib-label" aria-describedby="contrib-data">
         <div class="rd-contrib-days" aria-hidden="true">
           <span style="grid-row: 2">Mon</span>
           <span style="grid-row: 4">Wed</span>
@@ -98,11 +102,11 @@ const monthlyTotals = data
 
       <div class="sr-only" id="contrib-data">
         <table>
-          <caption>{t('contribTableCaption')}</caption>
+          <caption><Localized text="contribTableCaption" /></caption>
           <thead>
             <tr>
-              <th scope="col">{t('contribMonth')}</th>
-              <th scope="col">{t('contribCount')}</th>
+              <th scope="col"><Localized text="contribMonth" /></th>
+              <th scope="col"><Localized text="contribCount" /></th>
             </tr>
           </thead>
           <tbody>

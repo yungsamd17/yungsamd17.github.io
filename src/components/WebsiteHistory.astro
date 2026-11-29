@@ -121,7 +121,7 @@ const dateFormat = {
         </li>
       </ul>
 
-      <nav class="step-nav" aria-label={t('historyStepNav')}>
+      <nav class="step-nav" aria-label={t('historyStepNav')} data-i18n-label="historyStepNav">
         <a
           class="step-link"
           data-step="-1"
@@ -145,8 +145,8 @@ const dateFormat = {
       </nav>
     </figure>
 
-    <dialog class="lightbox" aria-label={t('historyScreenshot')}>
-      <button class="lightbox-close" type="button" data-close aria-label={t('historyClose')}></button>
+    <dialog class="lightbox" aria-label={t('historyLightbox')} data-i18n-label="historyLightbox">
+      <button class="lightbox-close" type="button" data-close aria-label={t('historyClose')} data-i18n-label="historyClose"></button>
       <img
         data-lightbox-image
         src={editionImage(edition)}

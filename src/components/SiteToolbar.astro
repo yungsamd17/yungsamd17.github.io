@@ -3,6 +3,7 @@ import Localized from './Localized.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import LangToggle from './LangToggle.astro';
 import { SITE, SITE_PAGES } from '../data/site';
+import { t } from '../i18n/ui';
 
 const path = Astro.url.pathname.replace(/\/+$/, '') + '/';
 const currentPage = SITE_PAGES.find((page) => page.href === path);
@@ -11,7 +12,7 @@ const crumb = path === '/' ? null : currentPage?.label ?? (isNotFound ? 'crumbNo
 ---
 
 <div class="rd-toolbar">
-  <nav class="rd-crumb" aria-label="Breadcrumb">
+  <nav class="rd-crumb" aria-label={t('breadcrumbLabel')} data-i18n-label="breadcrumbLabel">
     <ol>
       {crumb && (
         <>

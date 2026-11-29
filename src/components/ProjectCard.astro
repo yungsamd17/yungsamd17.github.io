@@ -30,6 +30,7 @@ const href = project.site ?? repoUrl;
 const local = href?.startsWith('/') && !href.startsWith('//');
 const target = local ? undefined : '_blank';
 const rel = local ? undefined : 'noopener';
+const starCount = stars.toLocaleString('en-US');
 const titleId = titleLabel ? `project-${titleLabel}` : undefined;
 ---
 
@@ -49,9 +50,9 @@ const titleId = titleLabel ? `project-${titleLabel}` : undefined;
       {titleLabel ? <span id={titleId}><Localized text={titleLabel} /></span> : project.title}
       {
         stars >= 3 && (
-          <span class="proj-stat" title={`${stars.toLocaleString('en-US')} ${t('githubStars')}`}>
+          <span class="proj-stat" data-stars={starCount} title={`${starCount} ${t('githubStars')}`}>
             <Icon name="star-filled" size={12} />
-            {stars.toLocaleString('en-US')}
+            {starCount}
             <span class="sr-only"> {t('githubStars')}</span>
           </span>
         )
