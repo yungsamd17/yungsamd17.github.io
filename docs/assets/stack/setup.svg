@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="65" height="28" viewBox="0 0 65 28" role="img" aria-labelledby="title">
+  <title id="title">Setup</title>
+  <rect x=".5" y=".5" width="64" height="27" rx="6" fill="#16161a"/>
+  <path d="m4 6 6 6-6 6m9 0h7" transform="translate(8 6.5) scale(.625)" fill="none" stroke="#FF8A80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="56" text-anchor="end" y="18.1" fill="#f4f4f5" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="400">Setup</text>
+</svg>
