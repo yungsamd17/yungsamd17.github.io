@@ -29,6 +29,14 @@ export function changelogExcerpt(description: LocalizedText): LocalizedText {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-11-30',
+    title: { en: 'Steadier timeline previews', sk: 'Stabilnejšie náhľady časovej osi' },
+    description: {
+      en: 'The preview stays in place when you switch versions. Enlarged screenshots are centred, and the source link sits beside the date and commit hash.',
+      sk: 'Náhľad pri prepínaní verzií nemení polohu. Zväčšené snímky sú vycentrované a odkaz na zdroj je vedľa dátumu a hashu.',
+    },
+  },
+  {
+    date: '2026-11-30',
     title: { en: 'Small browsing improvements', sk: 'Drobné vylepšenia pri prehliadaní' },
     description: {
       en: 'Tap my handle to copy it, reset preferences or pause the tagline. Tooltips show the year, and the 404 page has better navigation and touch feedback.',

@@ -325,7 +325,7 @@ When making a user-facing site change, add a dated entry to the top of `src/data
 
 The timeline starts on the first design. Selecting an edition or using the previous and next controls swaps its caption, screenshot and source revision in place. The caption and image alt text follow the active language. Each edition uses a fragment such as `/website/#early-web`, which selects that design when opened. Existing edition paths under `/history/` and `/website/` redirect to the corresponding fragment.
 
-The screenshot opens in a native `<dialog>` at full size; Escape or a backdrop click closes it and focus returns to the opener. The directional slide that accompanies a swap is skipped under `prefers-reduced-motion` or the "Page load text animations" opt-out in `/extras`.
+The screenshot opens in a centred dialog sized to fit the viewport. The page stays at its current scroll position while the dialog is open. Escape or a backdrop click closes it and returns focus to the preview. The card reserves room for each caption so it keeps its size while switching versions. The screenshot fade respects reduced motion and the text animation setting in Extras.
 
 Previews follow the site's resolved theme: an edition with `light: true` ships `<slug>-light.webp`, and the main screenshot, timeline thumbnails and full-size view switch together when the toolbar changes theme. The 03.2026 edition uses the final iteration of that layout from just before the card redesign (`470bb36`), captured in both themes; the 2023 and 2024 versions stay dark.
 

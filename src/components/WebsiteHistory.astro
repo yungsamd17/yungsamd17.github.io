@@ -90,15 +90,19 @@ const dateFormat = {
         <div class="snapshot-meta">
           <time datetime={edition.date} data-snapshot-date>{edition.label}</time>
           <span class="revision" data-revision>{edition.revision.slice(0, 8)}</span>
+          <a class="snapshot-source" href={`${repo}/tree/${edition.revision}`}>
+            <span><Localized text="historySource" /></span>
+            <Icon name="arrow-up-right" size={12} />
+          </a>
         </div>
-        <h2>
-          <span data-lang="en" data-field="title">{edition.title.en}</span>
-          <span data-lang="sk" data-field="title">{edition.title.sk}</span>
-        </h2>
-        <p>
-          <span data-lang="en" data-field="description">{edition.description.en}</span>
-          <span data-lang="sk" data-field="description">{edition.description.sk}</span>
-        </p>
+        <div class="snapshot-copy">
+          {EDITIONS.map((item) => (
+            <div data-caption={item.slug} data-active={item === edition ? '' : undefined}>
+              <h2><Localized text={item.title} /></h2>
+              <p><Localized text={item.description} /></p>
+            </div>
+          ))}
+        </div>
       </figcaption>
 
       <a class="snapshot-image" href={editionImage(edition)} data-full>
@@ -111,15 +115,6 @@ const dateFormat = {
         />
         <span class="sr-only"><Localized text="historyScreenshot" /></span>
       </a>
-
-      <ul class="link-list snapshot-links">
-        <li>
-          <a class="snapshot-source" href={`${repo}/tree/${edition.revision}`}>
-            <Localized text="historySource" />
-            <Icon name="arrow-up-right" size={14} class="card-arrow" />
-          </a>
-        </li>
-      </ul>
 
       <nav class="step-nav" aria-label={t('historyStepNav')} data-i18n-label="historyStepNav">
         <a
@@ -146,7 +141,7 @@ const dateFormat = {
     </figure>
 
     <dialog class="lightbox" aria-label={t('historyLightbox')} data-i18n-label="historyLightbox">
-      <button class="lightbox-close" type="button" data-close aria-label={t('historyClose')} data-i18n-label="historyClose"></button>
+      <button class="lightbox-close" type="button" autofocus data-close aria-label={t('historyClose')} data-i18n-label="historyClose"></button>
       <img
         data-lightbox-image
         src={editionImage(edition)}
@@ -203,6 +198,7 @@ const dateFormat = {
           image.src = fullLink.href;
           image.alt = this.querySelector<HTMLImageElement>('.snapshot-image img')?.alt ?? '';
         }
+        fullLink.focus({ preventScroll: true });
         dialog.showModal();
         return;
       }
@@ -245,18 +241,15 @@ const dateFormat = {
       }
       if (edition.slug === this.currentSlug) return;
 
-      const from = this.currentIndex();
       const to = EDITIONS.indexOf(edition);
-      const direction = Math.sign(to - from);
       this.currentSlug = edition.slug;
 
       const snapshot = this.querySelector<HTMLElement>('.snapshot');
       if (!snapshot) return;
       snapshot.style.setProperty('--accent', edition.accent);
 
-      for (const text of snapshot.querySelectorAll<HTMLElement>('[data-field]')) {
-        const copy = text.dataset.field === 'title' ? edition.title : edition.description;
-        text.textContent = copy[text.dataset.lang === 'sk' ? 'sk' : 'en'];
+      for (const caption of snapshot.querySelectorAll<HTMLElement>('[data-caption]')) {
+        caption.toggleAttribute('data-active', caption.dataset.caption === edition.slug);
       }
 
       const date = snapshot.querySelector<HTMLTimeElement>('[data-snapshot-date]');
@@ -268,7 +261,7 @@ const dateFormat = {
       const image = snapshot.querySelector<HTMLImageElement>('.snapshot-image img');
       const imageUrl = editionImage(edition, this.currentTheme());
       if (imageLink) imageLink.href = imageUrl;
-      if (image) void this.swapImage(image, snapshot, imageUrl, direction);
+      if (image) void this.swapImage(image, imageUrl);
 
       const source = snapshot.querySelector<HTMLAnchorElement>('.snapshot-source');
       if (source) source.href = `${this.dataset.sourceRoot}${edition.revision}`;
@@ -332,25 +325,18 @@ const dateFormat = {
       }
     }
 
-    private async swapImage(image: HTMLImageElement, snapshot: HTMLElement, url: string, direction: number) {
+    private async swapImage(image: HTMLImageElement, url: string) {
       const token = ++this.imageToken;
       const preload = new Image();
       preload.src = url;
       try { await preload.decode(); } catch { /* a missing image still shows the browser's fallback */ }
       if (token !== this.imageToken) return;
       image.src = url;
-      if (direction !== 0) this.animateSwap(snapshot, direction);
-    }
-
-    private animateSwap(snapshot: HTMLElement, direction: number) {
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const textAnimOff = document.documentElement.dataset.textanim === 'off';
       if (reduce || textAnimOff) return;
-      snapshot.querySelector('.snapshot-image')?.animate(
-        [
-          { opacity: 0.35, transform: `translateX(${direction * 12}px)` },
-          { opacity: 1, transform: 'translateX(0)' },
-        ],
+      image.animate(
+        [{ opacity: 0.35 }, { opacity: 1 }],
         { duration: 260, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
       );
     }
@@ -512,9 +498,29 @@ const dateFormat = {
   /* the main card is a viewer, not a button — never press it down */
   .snapshot:active { scale: none !important; }
   .snapshot figcaption { padding: 0 1px 12px; }
+  .snapshot-copy { display: grid; }
+  .snapshot-copy > div { grid-area: 1 / 1; min-width: 0; }
+  .snapshot-copy > div:not([data-active]) { visibility: hidden; }
+  .snapshot-source {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    margin-inline-start: auto;
+    color: var(--item);
+    font-family: var(--font-sans);
+    font-size: .7rem;
+    letter-spacing: normal;
+    text-align: end;
+    text-decoration: none;
+    text-transform: none;
+  }
+  .snapshot-source svg { flex: none; align-self: center; }
+  .snapshot-source:hover,
+  .snapshot-source:focus-visible { color: var(--hi); }
+
   .snapshot-meta {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     gap: 8px;
     font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
     font-size: 10px;
@@ -540,19 +546,14 @@ const dateFormat = {
 
   .snapshot-image {
     display: block;
+    aspect-ratio: 1120 / 740;
     overflow: hidden;
     border-radius: 10px;
     background: var(--bg);
     box-shadow: inset 0 0 0 1px var(--lo);
   }
   .snapshot-image:focus-visible { outline-offset: -3px; }
-  .snapshot-image img { display: block; width: 100%; height: auto; }
-  .snapshot-links {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
-    margin-top: 8px;
-  }
-  .snapshot-links a { min-height: 44px; }
-
+  .snapshot-image img { display: block; width: 100%; height: 100%; object-fit: contain; }
   .step-nav {
     display: flex;
     align-items: center;
@@ -577,28 +578,40 @@ const dateFormat = {
   .step-link:active:not([aria-disabled]) { scale: .97; }
   .step-link[aria-disabled] { opacity: .45; pointer-events: none; }
 
+  :global(html:has(dialog.lightbox)) { scrollbar-gutter: stable; }
+  :global(html:has(dialog.lightbox[open])) { overflow: hidden; }
+
   .lightbox {
-    width: min(1120px, calc(100vw - 32px));
+    position: fixed;
+    inset: 0;
+    margin: 0;
+    width: 100%;
+    height: 100dvh;
     max-width: none;
-    max-height: calc(100dvh - 32px);
+    max-height: none;
     padding: 0;
     border: 0;
-    border-radius: 12px;
-    overflow: visible;
-    background: var(--bg);
+    background: transparent;
     color: var(--hi);
+    touch-action: pinch-zoom;
   }
+  .lightbox[open] { display: grid; place-items: center; }
   .lightbox::backdrop { background: color-mix(in oklab, var(--bg) 86%, transparent); }
-  .lightbox img { display: block; width: 100%; height: auto; border-radius: 12px; }
+  .lightbox img {
+    display: block;
+    width: min(1120px, calc(100vw - 32px), calc((100dvh - 112px) * 1120 / 740));
+    height: auto;
+    box-shadow: 0 12px 36px rgb(0 0 0 / .42);
+  }
   .lightbox-close {
     position: absolute;
-    top: -13px;
-    right: -13px;
-    width: 28px;
-    height: 28px;
+    top: max(16px, env(safe-area-inset-top));
+    right: max(16px, env(safe-area-inset-right));
+    width: 40px;
+    height: 40px;
     padding: 0;
     border: 0;
-    border-radius: 50%;
+    border-radius: 10px;
     background: var(--hi);
     cursor: pointer;
   }
