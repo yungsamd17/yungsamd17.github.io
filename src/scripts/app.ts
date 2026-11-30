@@ -165,7 +165,8 @@ function applyTheme(mode: ThemeMode) {
 function updateLocalizedLabels() {
   const lang = currentLang();
   document.querySelectorAll<HTMLElement>('[data-i18n-label]').forEach((el) => {
-    const label = t(el.dataset.i18nLabel as UIKey, lang);
+    const key = el.classList.contains('copied') ? copiedLabel(el) : el.dataset.i18nLabel as UIKey;
+    const label = t(key, lang);
     el.setAttribute('aria-label', label);
     if (el.hasAttribute('title')) el.title = label;
   });
@@ -232,17 +233,22 @@ function initCopyButtons() {
     btn.addEventListener('click', async () => {
       const ok = await copyText(btn.dataset.copy ?? '');
       if (!ok) {
-        showToast(t('copyFailed', currentLang()));
+        showToast(t(btn.dataset.i18nLabel === 'copyHandle' ? 'copyHandleFailed' : 'copyFailed', currentLang()));
+function copiedLabel(btn: HTMLElement) {
+  return btn.dataset.i18nLabel === 'copyHandle' ? 'copiedHandle' : 'copiedEmail';
+}
+
         return;
       }
-      showToast(t('copiedEmail', currentLang()));
+      const message = t(copiedLabel(btn), currentLang());
+      showToast(message);
       // morph the icon into a check for two seconds
       btn.classList.add('copied');
-      btn.setAttribute('aria-label', t('copiedEmail', currentLang()));
+      btn.setAttribute('aria-label', message);
       clearTimeout(copiedTimer);
       copiedTimer = setTimeout(() => {
         btn.classList.remove('copied');
-        btn.setAttribute('aria-label', t('copyEmail', currentLang()));
+        btn.setAttribute('aria-label', t(btn.dataset.i18nLabel as UIKey, currentLang()));
         copiedTimer = undefined;
       }, 2000);
     });

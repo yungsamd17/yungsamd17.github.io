@@ -13,7 +13,7 @@ Documentation for [yungsamd17.github.io](https://yungsamd17.github.io) - Sam's p
 - [Theme System](#theme-system)
 - [Translation System](#translation-system)
 - [Toasts](#toasts)
-- [Links Page: Copy Email](#links-page-copy-email)
+- [Links Page: Copy Username or Email](#links-page-copy-username-or-email)
 - [Scroll Behavior](#scroll-behavior)
 - [Contribution Graph](#contribution-graph)
 - [GitHub Stars on /projects](#github-stars-on-projects)
@@ -276,9 +276,9 @@ Manual theme/language changes confirm themselves with a solid, card-rounded toas
 
 ---
 
-## Links Page: Copy Email
+## Links Page: Copy Username or Email
 
-The Email row on `/links` has a copy button next to the mailto link. `app.ts` uses the Clipboard API when available and falls back to copying from a temporary textarea. The button and its result message follow the selected language.
+Copy the username from the Links page header or the email address from the Email row. `app.ts` uses the Clipboard API when available and falls back to copying from a temporary textarea. The buttons and their result messages follow the selected language.
 
 ---
 

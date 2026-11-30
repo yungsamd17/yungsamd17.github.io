@@ -94,8 +94,12 @@ export const UI = {
     projGitHub: 'GitHub',
     projSite: 'Site',
     allProjects: 'All projects',
+    copyHandle: 'Copy username',
     allLinks: 'All links',
+    copiedHandle: 'Username copied to clipboard',
+    copiedShort: 'Copied',
   },
+    copyHandleFailed: 'Could not copy username',
   sk: {
     tagline: 'tvorím nástroje pre web',
     projectsTitle: 'Projekty',
@@ -195,6 +199,10 @@ export const UI = {
 
 export type UIKey = keyof (typeof UI)['en'];
 
+    copyHandle: 'Skopírovať používateľské meno',
 export function t(key: UIKey, locale: Locale = 'en'): string {
+    copiedHandle: 'Používateľské meno skopírované do schránky',
+    copiedShort: 'Skopírované',
   return UI[locale][key] ?? UI.en[key];
+    copyHandleFailed: 'Používateľské meno sa nepodarilo skopírovať',
 }

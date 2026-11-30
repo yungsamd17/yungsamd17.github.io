@@ -534,6 +534,7 @@ html[data-theme-mode="dark"] .theme-icon-dark { display: grid; }
   padding: 4px;
   margin-left: 4px;
   display: flex;
+  --copy-feedback: opacity .16s ease, scale .16s ease;
   align-items: center;
   justify-content: center;
 }
@@ -552,9 +553,7 @@ html[data-theme-mode="dark"] .theme-icon-dark { display: grid; }
   grid-area: 1 / 1;
   width: 16px;
   height: 16px;
-  transition:
-    opacity .16s ease,
-    scale .16s ease;
+  transition: var(--copy-feedback);
 }
 
 .copy-icon-wrap > svg:last-child {
@@ -1559,7 +1558,8 @@ h1 {
 
 /* the links page keeps its handle + intro even though the home hero hides it */
 .links-header .handle {
-  display: block;
+  display: inline-grid;
+  place-items: center;
   margin: 2px 0 0;
   color: var(--mid);
   font-size: .78rem;
@@ -1582,8 +1582,25 @@ h1 {
 
 .link-item:hover,
 .link-item:focus-visible,
+  transform: none;
 .link-item:active {
   border-color: transparent;
+.links-header .handle > span {
+  grid-area: 1 / 1;
+  transition: var(--copy-feedback), visibility .16s;
+}
+
+.links-header .handle:hover,
+.links-header .handle:focus-visible { color: var(--hi); }
+
+.handle-copied { display: inline-flex; align-items: center; gap: 4px; }
+.handle-copied svg { width: 12px; height: 12px; }
+
+.handle .handle-copied,
+.handle.copied .handle-name { opacity: 0; scale: .82; visibility: hidden; }
+
+.handle.copied .handle-copied { opacity: 1; scale: 1; visibility: visible; color: var(--hi); }
+
   transform: none;
   color: var(--item);
 }

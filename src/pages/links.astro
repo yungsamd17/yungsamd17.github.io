@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
+import CopyButton from '../components/CopyButton.astro';
+import Localized from '../components/Localized.astro';
 import { SITE, LINKS } from '../data/site';
 import { t } from '../i18n/ui';
 ---
@@ -12,7 +14,13 @@ import { t } from '../i18n/ui';
 >
   <div class="links-header">
     <h1>{SITE.name}</h1>
-    <span class="handle">@{SITE.handle}</span>
+    <CopyButton value={SITE.handle} label="copyHandle">
+      <span class="handle-name">@{SITE.handle}</span>
+      <span class="handle-copied">
+        <Icon name="check" size={12} />
+        <Localized text="copiedShort" />
+      </span>
+    </CopyButton>
     <p class="links-intro">
       <span data-lang="en">{t('linksIntro')}</span>
       <span data-lang="sk">{t('linksIntro', 'sk')}</span>
@@ -30,12 +38,7 @@ import { t } from '../i18n/ui';
                 <span class="link-platform">{link.platform}</span>
               </div>
             </a>
-            <button type="button" class="copy-btn" data-copy={link.copy} aria-label={t('copyEmail')} data-i18n-label="copyEmail">
-              <span class="copy-icon-wrap">
-                <Icon name="copy" size={16} />
-                <Icon name="check" size={16} />
-              </span>
-            </button>
+            <CopyButton value={link.copy} label="copyEmail" />
           </div>
         ) : (
           <a
