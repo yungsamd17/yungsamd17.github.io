@@ -239,7 +239,14 @@ a:hover.handle { color: var(--hi); }
 .tagline {
   color: var(--mid);
   font-weight: 300;
+  display: grid;
 }
+
+.tagline > span { grid-area: 1 / 1; }
+
+/* Both phrases take up space so wrapping during rotation cannot move the bio. */
+.tagline[data-tagline-index="0"] > [data-tagline-variant="1"],
+.tagline[data-tagline-index="1"] > [data-tagline-variant="0"] { visibility: hidden; }
 
 @keyframes tagline-cycle {
   0% { opacity: 0; transform: translateY(5px); }
@@ -686,6 +693,18 @@ html[data-pageglow="off"] body {
 .extras-repo:focus-visible { color: var(--hi); }
 
 .extras-group { margin-top: 30px; }
+
+.prefs-reset {
+  padding: 8px 14px;
+  border: 1px solid var(--lo);
+  border-radius: 8px;
+  color: var(--item);
+  font-size: .8rem;
+  cursor: pointer;
+}
+
+.prefs-reset:hover,
+.prefs-reset:focus-visible { color: var(--hi); border-color: var(--mid); }
 
 .extras-group + .extras-group {
   margin-top: 34px;

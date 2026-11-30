@@ -3,6 +3,7 @@ import type { Locale } from '../data/site';
 export const UI = {
   en: {
     tagline: 'building tools for the web',
+    taglineAlternate: 'perpetual side-project starter',
     projectsTitle: 'Projects',
     featuredGitHubOrg: 'GitHub Org',
     projectsIntro: 'What I’m building now, and what I’ve built before.',
@@ -34,6 +35,10 @@ export const UI = {
     extrasText: 'A small lab for the experimental parts of this site. Every option here is stored on your device.',
     extrasRepoLink: 'yungsamd17.github.io on GitHub',
     extrasLab: 'Experimental',
+    extrasPauseTaglineLabel: 'Pause the homepage tagline',
+    extrasPauseTaglineDesc: 'Keep the homepage tagline on its first phrase.',
+    extrasResetPreferences: 'Reset preferences',
+    toastPreferencesReset: 'Site preferences reset',
     extrasTextAnimLabel: 'Page load text animations',
     extrasTextAnimDesc: 'Staggered entrance for page content. Turn it off for instant, motion-free rendering.',
     extrasToastLabel: 'Hide snack bar',
@@ -103,6 +108,7 @@ export const UI = {
   sk: {
     tagline: 'tvorím nástroje pre web',
     projectsTitle: 'Projekty',
+    taglineAlternate: 'neustále začínam vedľajšie projekty',
     featuredGitHubOrg: 'GitHub Organizácia',
     projectsIntro: 'Na čom práve pracujem a čo som už vytvoril.',
     projectsNow: 'teraz',
@@ -134,6 +140,10 @@ export const UI = {
     extrasRepoLink: 'yungsamd17.github.io na GitHube',
     extrasLab: 'Experimentálne',
     extrasTextAnimLabel: 'Animácie textu pri načítaní',
+    extrasPauseTaglineLabel: 'Pozastaviť striedanie motta',
+    extrasPauseTaglineDesc: 'Na úvodnej stránke zostane zobrazené prvé motto.',
+    extrasResetPreferences: 'Obnoviť predvolené nastavenia',
+    toastPreferencesReset: 'Predvolené nastavenia boli obnovené',
     extrasTextAnimDesc: 'Postupné objavovanie obsahu. Vypnite ho pre okamžité vykreslenie bez animácií.',
     extrasToastLabel: 'Skryť snack bar',
     extrasToastDesc: 'Vypne potvrdzujúce hlášky, ktoré sa zobrazujú po akciách.',

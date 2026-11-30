@@ -192,8 +192,9 @@ The card-based layout includes project glows and star counts, a contribution cal
 | Page load text animations | (absence of `data-textanim="off"`) | `textanim` | **off** (`'on'` enables them) |
 | Hide snack bar | `data-toast="off"` | `toast` | **off** (toasts shown; `'off'` hides them) |
 | Page accent glow | (absence of `data-pageglow="off"`) | `pageglow` | **off** (only `'on'` enables the soft radial glow) |
+| Pause the homepage tagline | Keeps the first tagline visible | `tagline-pause` | **off** (tagline rotates) |
 
-The switches are plain checkboxes with `role="switch"`; the visible 46×26 track is a styled `.switch-ui` sibling. Toggling one writes the key, updates the attribute and shows a confirmation toast.
+The switches use checkboxes with `role="switch"` and a styled `.switch-ui` track. **Reset preferences** restores system theme, browser language and the default Extras settings. It preserves scroll history and GitHub data caches.
 
 The theme switch transition is picked separately, with an accessible radio group (`fieldset` + real `input type="radio"`, name `theme-transition`) in the "Theme switch transition" group. Selecting a mode saves `localStorage['themetransition']` immediately — it is used the next time a theme toggle runs, nothing changes on select.
 
@@ -257,7 +258,7 @@ Language selection flow:
 
 Switching sets `<html lang>` and saves the choice. CSS reveals the matching text. JavaScript updates selected menu states, tooltips and accessibility labels. Use `data-i18n-label` with the corresponding UI key for controls with localized `aria-label` and `title` attributes.
 
-The tagline rotates through two phrases per language every 8 seconds and fades between them; the rotation restarts when the language changes.
+The tagline rotates through two phrases per language every 8 seconds and fades between them. The homepage reserves space for both phrases to keep the bio in place. Visitors can pause rotation in Extras.
 
 ---
 

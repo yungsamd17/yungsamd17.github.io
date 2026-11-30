@@ -23,6 +23,11 @@ function currentLang(): 'en' | 'sk' {
   return document.documentElement.lang === 'sk' ? 'sk' : 'en';
 }
 
+function browserLang(): 'en' | 'sk' {
+  const prefs = navigator.languages?.length ? navigator.languages : [navigator.language];
+  return prefs.some((lang) => lang?.toLowerCase().startsWith('sk')) ? 'sk' : 'en';
+}
+
 function systemPrefersDark(): boolean {
   return window.matchMedia('(prefers-color-scheme: dark)').matches;
 }
@@ -145,7 +150,9 @@ function applyTheme(mode: ThemeMode) {
 
   let transition: ThemeViewTransition;
   try {
-    transition = start.call(doc, () => commitTheme(mode, resolved));
+    transition = start.call(doc, () => {
+      if (themeViewTransition === transition) commitTheme(mode, resolved);
+    });
   } catch {
     clearViewTransitionScaffold();
     commitTheme(mode, resolved);
@@ -441,6 +448,37 @@ function initThemeTransitionPicker() {
       showToast(t('toastThemeTransition', currentLang()));
     });
   }
+}
+
+function initResetPreferences() {
+  document.querySelector('[data-reset-preferences]')?.addEventListener('click', () => {
+    try {
+      for (const key of ['theme', 'lang', 'textanim', 'pageglow', 'toast', THEME_TRANSITION_KEY, TAGLINE_PAUSE_KEY]) {
+        localStorage.removeItem(key);
+      }
+    } catch {}
+
+    clearTimeout(langSwitchTimer);
+    langSwitchTimer = undefined;
+    document.documentElement.classList.remove('lang-switching');
+    applyLanguage(browserLang());
+    themeViewTransition = undefined;
+    clearViewTransitionScaffold();
+    clearTimeout(themeTransitionTimer);
+    themeTransitionTimer = undefined;
+    document.documentElement.classList.remove('theme-transition');
+    commitTheme('system', resolveTheme('system'));
+    applyTextAnim(true);
+    applyPageGlowDisabled(true);
+    applyToastHidden(false);
+    document.querySelectorAll<HTMLInputElement>('.extras-options input[type="checkbox"]').forEach((input) => {
+      input.checked = input.defaultChecked;
+    });
+    document.querySelectorAll<HTMLInputElement>('input[data-theme-transition]').forEach((input) => {
+      input.checked = input.value === THEME_TRANSITION_DEFAULT;
+    });
+    showToast(t('toastPreferencesReset', currentLang()));
+  });
 }
 
 /* ── scroll memory, contribution reveal ── */
@@ -856,11 +894,7 @@ window.addEventListener('pageshow', (e) => {
   if (e.persisted) scheduleFaviconRefresh();
 });
 
-const TAGLINES: Record<'en' | 'sk', [string, string]> = {
-  en: ['building tools for the web', 'perpetual side-project starter'],
-  sk: ['tvorím nástroje pre web', 'neustále začínam vedľajšie projekty'],
-};
-
+const TAGLINE_PAUSE_KEY = 'tagline-pause';
 const TAGLINE_INTERVAL_MS = 8000;
 const TAGLINE_FADE_MS = 480;
 
@@ -873,10 +907,7 @@ let firstRotation = true;
 function updateTagline() {
   const el = document.querySelector<HTMLElement>('[data-tagline]');
   if (!el) return;
-  el.querySelectorAll<HTMLElement>('span[data-lang]').forEach((span) => {
-    const lang = span.getAttribute('data-lang') as 'en' | 'sk';
-    if (lang in TAGLINES) span.textContent = TAGLINES[lang][taglineIndex];
-  });
+  el.dataset.taglineIndex = String(taglineIndex);
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hadAnimation = el.classList.contains('tagline-animate');
   el.style.opacity = '';
@@ -884,6 +915,7 @@ function updateTagline() {
   el.classList.remove('tagline-animate', 'tagline-fadeout');
   if (hadAnimation) void el.offsetWidth;
   if (!reduce && taglineAnimate) el.classList.add('tagline-animate');
+  if (!document.querySelector('[data-tagline]') || getStorage(TAGLINE_PAUSE_KEY) === 'on') return;
 }
 
 function startTaglineRotation() {
@@ -924,8 +956,21 @@ function startTaglineRotation() {
 
 function initTagline() {
   taglineIndex = 0;
+function initTaglinePause() {
+  const toggle = document.querySelector<HTMLInputElement>('#tagline-pause-toggle');
+  if (!toggle) return;
+  toggle.checked = getStorage(TAGLINE_PAUSE_KEY) === 'on';
+  toggle.addEventListener('change', () => setStorage(TAGLINE_PAUSE_KEY, toggle.checked ? 'on' : 'off'));
+}
+
   taglineAnimate = false;
   firstRotation = true;
+function applyLanguage(lang: 'en' | 'sk') {
+  document.documentElement.lang = lang;
+  updateLocalizedLabels();
+  initTagline();
+}
+
   updateTagline();
   startTaglineRotation();
 }
@@ -941,16 +986,8 @@ function initLang() {
         const root = document.documentElement;
         const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const doSwitch = () => {
-          root.lang = next;
           setStorage('lang', next);
-          updateLocalizedLabels();
-          taglineIndex = 0;
-          // leave the tagline un-animated so it is already visible while the
-          // page fades back in; rotation restarts with the first cycle
-          taglineAnimate = false;
-          firstRotation = true;
-          updateTagline();
-          startTaglineRotation();
+          applyLanguage(next);
         };
         if (reduce) {
           doSwitch();
@@ -1119,6 +1156,8 @@ function initPage() {
   history.scrollRestoration = 'manual';
   // A reload (mobile pull-to-refresh included) restores the last recorded
   // offset instantly; a pull while already at the top records 0, so the page
+  initTaglinePause();
+  initResetPreferences();
   // stays at the top instead of animating back to a stale position.
   if (!reloadRestored) {
     reloadRestored = true;

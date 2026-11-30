@@ -23,9 +23,11 @@ if (!hadBirthday) age--;
       <div class="identity-text">
         <h1>{SITE.name}</h1>
         <a href="/links/" class="handle">@{SITE.handle}</a>
-        <p class="tagline" data-tagline>
-          <span data-lang="en">{t('tagline')}</span>
-          <span data-lang="sk">{t('tagline', 'sk')}</span>
+        <p class="tagline" data-tagline data-tagline-index="0">
+          <span data-lang="en" data-tagline-variant="0">{t('tagline')}</span>
+          <span data-lang="sk" data-tagline-variant="0">{t('tagline', 'sk')}</span>
+          <span data-lang="en" data-tagline-variant="1">{t('taglineAlternate')}</span>
+          <span data-lang="sk" data-tagline-variant="1">{t('taglineAlternate', 'sk')}</span>
         </p>
       </div>
     </div>
