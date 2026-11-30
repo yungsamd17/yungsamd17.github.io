@@ -1,6 +1,6 @@
-# [![Sam @yungsamd17](docs/assets/og/index.png)](https://yungsamd17.github.io/)
+[![Sam @yungsamd17](docs/assets/og/index.png)](https://yungsamd17.github.io/)
 
-[![Astro 7](docs/assets/stack/astro.svg) ![Tailwind CSS 4](docs/assets/stack/tailwind.svg) ![TypeScript](docs/assets/stack/typescript.svg)](https://yungsamd17.github.io/)
+[![Astro](docs/assets/stack/astro.svg) ![Tailwind CSS](docs/assets/stack/tailwind.svg) ![TypeScript](docs/assets/stack/typescript.svg)](https://yungsamd17.github.io/)
 
 [![Visit the site](docs/assets/stack/site.svg)](https://yungsamd17.github.io/)
 [![Projects](docs/assets/stack/projects.svg)](https://yungsamd17.github.io/projects/)
