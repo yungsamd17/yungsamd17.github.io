@@ -8,9 +8,10 @@ interface Props {
 }
 
 const { value, label } = Astro.props;
+const accessibleLabel = label === 'copyHandle' ? `@${value}, ${t(label)}` : t(label);
 ---
 
-<button type="button" class:list={['copy-btn', { handle: label === 'copyHandle' }]} data-copy={value} aria-label={t(label)} data-i18n-label={label}>
+<button type="button" class:list={['copy-btn', { handle: label === 'copyHandle' }]} data-copy={value} aria-label={accessibleLabel} data-i18n-label={label}>
   <slot>
     <span class="copy-icon-wrap">
       <Icon name="copy" size={16} />

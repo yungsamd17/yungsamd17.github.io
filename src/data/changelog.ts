@@ -29,6 +29,14 @@ export function changelogExcerpt(description: LocalizedText): LocalizedText {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-11-30',
+    title: { en: 'Clearer Back and copy controls', sk: 'Presnejšie ovládanie návratu a kopírovania' },
+    description: {
+      en: 'The 404 Back button checks for a previous page. The username copy button includes the handle in its accessibility label.',
+      sk: 'Tlačidlo Späť na stránke 404 overuje históriu. Prístupný popis tlačidla kopírovania obsahuje používateľské meno.',
+    },
+  },
+  {
+    date: '2026-11-30',
     title: { en: 'Steadier timeline previews', sk: 'Stabilnejšie náhľady časovej osi' },
     description: {
       en: 'The preview stays in place when you switch versions. Enlarged screenshots are centred, and the source link sits beside the date and commit hash.',

@@ -169,11 +169,16 @@ function applyTheme(mode: ThemeMode) {
   transition.finished.then(cleanup, cleanup);
 }
 
+function localizedLabel(el: HTMLElement, key: UIKey, lang: 'en' | 'sk') {
+  const label = t(key, lang);
+  return el.dataset.i18nLabel === 'copyHandle' ? `@${el.dataset.copy}, ${label}` : label;
+}
+
 function updateLocalizedLabels() {
   const lang = currentLang();
   document.querySelectorAll<HTMLElement>('[data-i18n-label]').forEach((el) => {
     const key = el.classList.contains('copied') ? copiedLabel(el) : el.dataset.i18nLabel as UIKey;
-    const label = t(key, lang);
+    const label = localizedLabel(el, key, lang);
     el.setAttribute('aria-label', label);
     if (el.hasAttribute('title')) el.title = label;
   });
@@ -251,11 +256,11 @@ function initCopyButtons() {
       showToast(message);
       // morph the icon into a check for two seconds
       btn.classList.add('copied');
-      btn.setAttribute('aria-label', message);
+      btn.setAttribute('aria-label', localizedLabel(btn, copiedLabel(btn), currentLang()));
       clearTimeout(copiedTimer);
       copiedTimer = setTimeout(() => {
         btn.classList.remove('copied');
-        btn.setAttribute('aria-label', t(btn.dataset.i18nLabel as UIKey, currentLang()));
+        btn.setAttribute('aria-label', localizedLabel(btn, btn.dataset.i18nLabel as UIKey, currentLang()));
         copiedTimer = undefined;
       }, 2000);
     });
@@ -1144,7 +1149,10 @@ function initHistoryBack() {
   if (!button || history.length < 2) return;
   const navigation = (window as Window & { navigation?: { canGoBack: boolean } }).navigation;
   const externalReferrer = document.referrer && new URL(document.referrer).origin !== location.origin;
-  if (navigation?.canGoBack === false && !externalReferrer) return;
+  const hasPrevious = navigation
+    ? navigation.canGoBack || externalReferrer
+    : history.state?.index > 0 || Boolean(document.referrer);
+  if (!hasPrevious) return;
   button.hidden = false;
   button.addEventListener('click', () => history.back());
 }
