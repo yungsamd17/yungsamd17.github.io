@@ -15,6 +15,20 @@ export interface ContributionsData {
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+const tooltipDateOptions = { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' } as const;
+const tooltipDateEn = new Intl.DateTimeFormat('en-US', tooltipDateOptions);
+const tooltipDateSk = new Intl.DateTimeFormat('sk-SK', tooltipDateOptions);
+
+export function contributionTooltip(day: ContributionDay) {
+  const date = new Date(`${day.date}T00:00:00Z`);
+  const valid = !Number.isNaN(date.getTime());
+  const countSk = day.count === 1 ? 'príspevok' : day.count >= 2 && day.count <= 4 ? 'príspevky' : 'príspevkov';
+  return {
+    en: `${day.count} ${day.count === 1 ? 'contribution' : 'contributions'} on ${valid ? tooltipDateEn.format(date) : day.date}`,
+    sk: `${day.count} ${countSk} · ${valid ? tooltipDateSk.format(date) : day.date}`,
+  };
+}
+
 /** Turn a flat list of contribution days into the calendar grid. */
 function buildContributions(days: unknown): ContributionsData | null {
   if (!Array.isArray(days) || days.length === 0) return null;

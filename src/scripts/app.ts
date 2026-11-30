@@ -1,7 +1,7 @@
 import { t, type UIKey } from '../i18n/ui';
 import { STAR_FILLED_PATH } from '../icons';
 import { SITE } from '../data/site';
-import { contributionSignature, fetchContributions, type ContributionsData } from '../lib/contributions';
+import { contributionSignature, contributionTooltip, fetchContributions, type ContributionsData } from '../lib/contributions';
 
 function getStorage(key: string): string | null {
   try {
@@ -528,7 +528,6 @@ function rememberedScroll(path: string): number {
    a visitor should never have to clear site data to see today's numbers. */
 
 const CONTRIB_CACHE_KEY = 'contrib-cache';
-const CONTRIB_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 // One entry per calendar key, so a refresh never invalidates another
 // calendar's cache.
@@ -610,11 +609,6 @@ function revealWhenVisible(grid: HTMLElement, animate: boolean) {
   observer.observe(grid);
 }
 
-const shortContribDate = (iso: string) => {
-  const [, month, day] = iso.split('-');
-  return `${CONTRIB_MONTHS[Number(month) - 1]} ${Number(day)}`;
-};
-
 /** Rebuild the calendar in place from fresh data (same markup as the build). */
 function applyContributions(grid: HTMLElement, data: ContributionsData) {
   const { weeks } = data;
@@ -647,9 +641,9 @@ function applyContributions(grid: HTMLElement, data: ContributionsData) {
         cell.dataset.level = String(day.level);
         cell.dataset.date = day.date;
         cell.style.setProperty('--d', `${(weeks.length - 1 - col) * 6}ms`);
-        const dateLabel = shortContribDate(day.date);
-        cell.dataset.tipEn = `${day.count} ${day.count === 1 ? 'contribution' : 'contributions'} on ${dateLabel}`;
-        cell.dataset.tipSk = `${day.count} ${day.count === 1 ? 'príspevok' : 'príspevkov'} · ${dateLabel}`;
+        const tip = contributionTooltip(day);
+        cell.dataset.tipEn = tip.en;
+        cell.dataset.tipSk = tip.sk;
       }
       cells.appendChild(cell);
     });
