@@ -534,6 +534,7 @@ html[data-theme-mode="dark"] .theme-icon-dark { display: grid; }
 }
 
 .copy-btn {
+  --copy-feedback: opacity .16s ease, scale .16s ease;
   background: none;
   border: none;
   color: var(--mid);
@@ -541,7 +542,6 @@ html[data-theme-mode="dark"] .theme-icon-dark { display: grid; }
   padding: 4px;
   margin-left: 4px;
   display: flex;
-  --copy-feedback: opacity .16s ease, scale .16s ease;
   align-items: center;
   justify-content: center;
 }
@@ -1582,7 +1582,24 @@ h1 {
   margin: 2px 0 0;
   color: var(--mid);
   font-size: .78rem;
+  transform: none;
 }
+
+.links-header .handle > span {
+  grid-area: 1 / 1;
+  transition: var(--copy-feedback), visibility .16s;
+}
+
+.links-header .handle:hover,
+.links-header .handle:focus-visible { color: var(--hi); }
+
+.handle-copied { display: inline-flex; align-items: center; gap: 4px; }
+.handle-copied svg { width: 12px; height: 12px; }
+
+.handle .handle-copied,
+.handle.copied .handle-name { opacity: 0; scale: .82; visibility: hidden; }
+
+.handle.copied .handle-copied { opacity: 1; scale: 1; visibility: visible; color: var(--hi); }
 
 .links-intro {
   max-width: 38ch;
@@ -1601,25 +1618,8 @@ h1 {
 
 .link-item:hover,
 .link-item:focus-visible,
-  transform: none;
 .link-item:active {
   border-color: transparent;
-.links-header .handle > span {
-  grid-area: 1 / 1;
-  transition: var(--copy-feedback), visibility .16s;
-}
-
-.links-header .handle:hover,
-.links-header .handle:focus-visible { color: var(--hi); }
-
-.handle-copied { display: inline-flex; align-items: center; gap: 4px; }
-.handle-copied svg { width: 12px; height: 12px; }
-
-.handle .handle-copied,
-.handle.copied .handle-name { opacity: 0; scale: .82; visibility: hidden; }
-
-.handle.copied .handle-copied { opacity: 1; scale: 1; visibility: visible; color: var(--hi); }
-
   transform: none;
   color: var(--item);
 }
@@ -1688,8 +1688,13 @@ h1 {
   transition: transform .18s ease-out, color .18s, opacity .3s;
 }
 
-.nf-digit:hover { --rest-y: -10px; --rest-r: -5deg; color: var(--accent); }
-.nf-digit:nth-child(2):hover { --rest-r: 5deg; }
+@media (hover: hover) and (pointer: fine) {
+  .nf-stage:not(.suppress-hover) .nf-digit:hover { --rest-y: -10px; --rest-r: -5deg; color: var(--accent); }
+  .nf-stage:not(.suppress-hover) .nf-digit:nth-child(2):hover { --rest-r: 5deg; }
+}
+
+.nf-digit:active,
+.nf-digit.is-pop { color: var(--accent); }
 
 /* a quick tap upwards from wherever the digit rests, straight back down */
 @keyframes nf-pop {
@@ -1754,11 +1759,18 @@ h1 {
 
 .nf-joke.is-shown { opacity: 1; transform: none; }
 
+.nf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 22px;
+}
+
 .nf-home {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  margin-top: 22px;
   padding: 9px 16px;
   border: 1px solid var(--lo);
   border-radius: 999px;
@@ -1768,6 +1780,9 @@ h1 {
   text-decoration: none;
   transition: color .18s, border-color .18s, transform .18s;
 }
+
+.nf-back { cursor: pointer; }
+.nf-back[hidden] { display: none; }
 
 .nf-home:hover,
 .nf-home:focus-visible { color: var(--hi); border-color: var(--mid); }
@@ -1782,8 +1797,7 @@ h1 {
 @media (prefers-reduced-motion: reduce) {
   .nf-digit,
   .nf-joke { transition: none; }
-  .nf-digit:hover,
-  .nf-digit:nth-child(2):hover { transform: none; }
+  .nf-digit { transform: none; }
 }
 
 /* ── contributions ── */

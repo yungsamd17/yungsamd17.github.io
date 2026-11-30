@@ -18,6 +18,7 @@ export const brandIcons = {
 
 export const strokeIcons = {
   'arrow-left': 'M19 12H5|m12 19-7-7 7-7',
+  home: 'M3 10l9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z|M9 21v-7h6v7',
   'arrow-right': 'M5 12h14|m12 5 7 7-7 7',
   'arrow-up-right': 'M7 7h10v10|M7 17 17 7',
   copy: 'M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2Z|M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2',

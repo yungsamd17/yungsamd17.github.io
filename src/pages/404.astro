@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
+import Localized from '../components/Localized.astro';
 import { t } from '../i18n/ui';
 
 const digits = ['4', '0', '4'];
@@ -26,17 +27,26 @@ const digits = ['4', '0', '4'];
       <span data-lang="en">{t('notFoundJoke')}</span><span data-lang="sk">{t('notFoundJoke', 'sk')}</span>
     </p>
 
-    <a class="nf-home" href="/">
-      <Icon name="arrow-left" size={12} />
-      <span data-lang="en">{t('notFoundHome')}</span><span data-lang="sk">{t('notFoundHome', 'sk')}</span>
-    </a>
+    <div class="nf-actions">
+      <button type="button" class="nf-home nf-back" data-history-back hidden>
+        <Icon name="arrow-left" size={12} />
+        <Localized text="notFoundBack" />
+      </button>
+      <a class="nf-home" href="/">
+        <Icon name="home" size={12} />
+        <Localized text="notFoundHome" />
+      </a>
+    </div>
   </div>
 
   <script>
-    const stage = document.querySelector<HTMLElement>('[data-nf-stage]');
-    const joke = document.querySelector<HTMLElement>('[data-nf-joke]');
+    const initializedStages = new WeakSet<HTMLElement>();
+    document.addEventListener('astro:page-load', () => {
+      const stage = document.querySelector<HTMLElement>('[data-nf-stage]');
+      const joke = document.querySelector<HTMLElement>('[data-nf-joke]');
+      if (!stage || !joke || initializedStages.has(stage)) return;
+      initializedStages.add(stage);
 
-    if (stage && joke) {
       const digits = Array.from(stage.querySelectorAll<HTMLElement>('[data-nf-digit]'));
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
       let clicks = 0;
@@ -44,6 +54,12 @@ const digits = ['4', '0', '4'];
       let returnTimer: ReturnType<typeof setTimeout> | undefined;
 
       const revealJoke = () => joke.classList.add('is-shown');
+
+      stage.addEventListener('pointermove', (event) => {
+        if (event.pointerType !== 'touch' && !stage.matches('.is-scattered, .is-returning')) {
+          stage.classList.remove('suppress-hover');
+        }
+      });
 
       const scatter = () => {
         clearTimeout(resetTimer);
@@ -57,7 +73,7 @@ const digits = ['4', '0', '4'];
           digit.style.setProperty('--rot', `${Math.round((Math.random() * 2 - 1) * 120)}deg`);
         });
         stage.classList.remove('is-returning');
-        stage.classList.add('is-scattered');
+        stage.classList.add('is-scattered', 'suppress-hover');
         revealJoke();
         resetTimer = setTimeout(() => {
           stage.classList.remove('is-scattered');
@@ -82,6 +98,6 @@ const digits = ['4', '0', '4'];
         });
         digit.addEventListener('animationend', () => digit.classList.remove('is-pop'));
       });
-    }
+    });
   </script>
 </BaseLayout>

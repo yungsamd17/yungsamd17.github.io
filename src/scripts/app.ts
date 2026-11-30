@@ -234,6 +234,10 @@ async function copyText(text: string): Promise<boolean> {
   return copied;
 }
 
+function copiedLabel(btn: HTMLElement) {
+  return btn.dataset.i18nLabel === 'copyHandle' ? 'copiedHandle' : 'copiedEmail';
+}
+
 function initCopyButtons() {
   document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
     let copiedTimer: ReturnType<typeof setTimeout> | undefined;
@@ -241,10 +245,6 @@ function initCopyButtons() {
       const ok = await copyText(btn.dataset.copy ?? '');
       if (!ok) {
         showToast(t(btn.dataset.i18nLabel === 'copyHandle' ? 'copyHandleFailed' : 'copyFailed', currentLang()));
-function copiedLabel(btn: HTMLElement) {
-  return btn.dataset.i18nLabel === 'copyHandle' ? 'copiedHandle' : 'copiedEmail';
-}
-
         return;
       }
       const message = t(copiedLabel(btn), currentLang());
@@ -909,13 +909,13 @@ function updateTagline() {
   el.classList.remove('tagline-animate', 'tagline-fadeout');
   if (hadAnimation) void el.offsetWidth;
   if (!reduce && taglineAnimate) el.classList.add('tagline-animate');
-  if (!document.querySelector('[data-tagline]') || getStorage(TAGLINE_PAUSE_KEY) === 'on') return;
 }
 
 function startTaglineRotation() {
   window.clearTimeout(taglineInterval);
   window.clearTimeout(taglineFadeTimer);
   taglineFadeTimer = undefined;
+  if (!document.querySelector('[data-tagline]') || getStorage(TAGLINE_PAUSE_KEY) === 'on') return;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (firstRotation && !reduce) {
     taglineFadeTimer = window.setTimeout(() => {
@@ -950,6 +950,12 @@ function startTaglineRotation() {
 
 function initTagline() {
   taglineIndex = 0;
+  taglineAnimate = false;
+  firstRotation = true;
+  updateTagline();
+  startTaglineRotation();
+}
+
 function initTaglinePause() {
   const toggle = document.querySelector<HTMLInputElement>('#tagline-pause-toggle');
   if (!toggle) return;
@@ -957,19 +963,13 @@ function initTaglinePause() {
   toggle.addEventListener('change', () => setStorage(TAGLINE_PAUSE_KEY, toggle.checked ? 'on' : 'off'));
 }
 
-  taglineAnimate = false;
-  firstRotation = true;
+let langSwitchTimer: ReturnType<typeof setTimeout> | undefined;
+
 function applyLanguage(lang: 'en' | 'sk') {
   document.documentElement.lang = lang;
   updateLocalizedLabels();
   initTagline();
 }
-
-  updateTagline();
-  startTaglineRotation();
-}
-
-let langSwitchTimer: ReturnType<typeof setTimeout> | undefined;
 
 function initLang() {
   document.querySelectorAll<HTMLElement>('[data-lang-value]').forEach((btn) => {
@@ -1139,6 +1139,16 @@ async function initProjectStars() {
   );
 }
 
+function initHistoryBack() {
+  const button = document.querySelector<HTMLButtonElement>('[data-history-back]');
+  if (!button || history.length < 2) return;
+  const navigation = (window as Window & { navigation?: { canGoBack: boolean } }).navigation;
+  const externalReferrer = document.referrer && new URL(document.referrer).origin !== location.origin;
+  if (navigation?.canGoBack === false && !externalReferrer) return;
+  button.hidden = false;
+  button.addEventListener('click', () => history.back());
+}
+
 function initPage() {
   initToolbarMenus();
   initTheme();
@@ -1146,12 +1156,13 @@ function initPage() {
   initPageGlow();
   initToastToggle();
   initThemeTransitionPicker();
+  initTaglinePause();
+  initResetPreferences();
+  initHistoryBack();
   // The site's navigation handlers manage scroll restoration.
   history.scrollRestoration = 'manual';
   // A reload (mobile pull-to-refresh included) restores the last recorded
   // offset instantly; a pull while already at the top records 0, so the page
-  initTaglinePause();
-  initResetPreferences();
   // stays at the top instead of animating back to a stale position.
   if (!reloadRestored) {
     reloadRestored = true;

@@ -28,6 +28,14 @@ export function changelogExcerpt(description: LocalizedText): LocalizedText {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-11-30',
+    title: { en: 'Small browsing improvements', sk: 'Drobné vylepšenia pri prehliadaní' },
+    description: {
+      en: 'Tap my handle to copy it, reset preferences or pause the tagline. Tooltips show the year, and the 404 page has better navigation and touch feedback.',
+      sk: 'Ťuknutím skopírujte meno, obnovte nastavenia alebo pozastavte motto. Graf zobrazuje rok a stránka 404 sa lepšie ovláda dotykom.',
+    },
+  },
+  {
     date: '2026-11-29',
     title: { en: 'Slovak labels and project star alignment', sk: 'Slovenské popisy a zarovnanie hviezdičiek' },
     description: {
