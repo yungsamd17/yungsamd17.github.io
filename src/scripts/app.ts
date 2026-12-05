@@ -486,7 +486,7 @@ function initResetPreferences() {
   });
 }
 
-/* ── scroll memory, contribution reveal ── */
+/* ── scroll memory ── */
 
 // Every navigation is instant: no animated scroll-to-top and no animated
 // scroll restore. The outgoing page records where it was left, and the
@@ -525,94 +525,11 @@ function rememberedScroll(path: string): number {
   return typeof y === 'number' && Number.isFinite(y) ? y : 0;
 }
 
-/* ── contributions: cached reveal + always-fresh data ──
-   The calendar is rendered at build time, so the first paint already has it.
-   A fingerprint of the last calendar shown is cached in localStorage to decide
-   whether the reveal animates; it must never suppress a data refresh. The API
-   is revalidated on every load, because the build-time copy can be stale and
-   a visitor should never have to clear site data to see today's numbers. */
-
-const CONTRIB_CACHE_KEY = 'contrib-cache';
-
-// One entry per calendar key, so a refresh never invalidates another
-// calendar's cache.
-type ContribEntry = { at: number; sig: string };
-type ContribCache = Record<string, ContribEntry>;
-
-function readContribCache(): ContribCache {
-  try {
-    const raw = localStorage.getItem(CONTRIB_CACHE_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw) as Record<string, unknown>;
-    if (!parsed || typeof parsed !== 'object') return {};
-    // migrate the first, single-graph shape { at, sig }
-    if (typeof parsed.sig === 'string' && typeof parsed.at === 'number') {
-      return { home: { at: parsed.at, sig: parsed.sig } };
-    }
-    const cache: ContribCache = {};
-    Object.entries(parsed).forEach(([key, value]) => {
-      const entry = value as Partial<ContribEntry>;
-      if (typeof entry?.at === 'number' && typeof entry?.sig === 'string') {
-        cache[key] = { at: entry.at, sig: entry.sig };
-      }
-    });
-    return cache;
-  } catch {
-    return {};
-  }
-}
-
-function writeContribCache(key: string, sig: string) {
-  try {
-    const cache = readContribCache();
-    cache[key] = { at: Date.now(), sig };
-    localStorage.setItem(CONTRIB_CACHE_KEY, JSON.stringify(cache));
-  } catch {}
-}
-
-// `instant` disables the per-cell transition, so a cached calendar lands in its
-// final state without replaying the staggered reveal.
-function revealContrib(grid: HTMLElement, animate: boolean) {
-  if (!animate) {
-    grid.setAttribute('data-instant', '');
-    grid.dataset.shown = 'true';
-    requestAnimationFrame(() => grid.removeAttribute('data-instant'));
-    return;
-  }
-  grid.removeAttribute('data-shown');
-  // next frame so the hidden -> shown transition actually runs
-  requestAnimationFrame(() => {
-    grid.dataset.shown = 'true';
-  });
-}
-
-function revealWhenVisible(grid: HTMLElement, animate: boolean) {
-  if (!animate) {
-    revealContrib(grid, false);
-    return;
-  }
-  let revealed = false;
-  const fire = () => {
-    if (revealed) return;
-    revealed = true;
-    revealContrib(grid, true);
-  };
-  // failsafe: never leave the graph invisible if the observer never fires
-  window.setTimeout(fire, 3000);
-  if (!('IntersectionObserver' in window)) {
-    fire();
-    return;
-  }
-  const observer = new IntersectionObserver(
-    (entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      observer.disconnect();
-      fire();
-    },
-    { threshold: 0.2, rootMargin: '0px 0px 120px 0px' }
-  );
-  observer.observe(grid);
-}
+/* ── contributions: rendered with the page, revalidated in place ──
+   The calendar is rendered at build time and paints with the page — no
+   reveal animation. On load the calendar is revalidated in the background;
+   when the numbers changed it is swapped in place without animating, so
+   nothing flashes. The API response is never served from an HTTP cache. */
 
 /** Rebuild the calendar in place from fresh data (same markup as the build). */
 function applyContributions(grid: HTMLElement, data: ContributionsData) {
@@ -624,18 +541,22 @@ function applyContributions(grid: HTMLElement, data: ContributionsData) {
 
   main?.style.setProperty('--weeks', String(weeks.length));
   if (monthsEl) {
-    const months = document.createDocumentFragment();
-    data.months.forEach((month) => {
-      const el = document.createElement('span');
-      el.style.setProperty('--week', String(month.col));
-      el.textContent = month.label;
-      months.appendChild(el);
+    // Update month labels in place so an unchanged label never flickers.
+    const existing = Array.from(monthsEl.children) as HTMLElement[];
+    data.months.forEach((month, index) => {
+      let span = existing[index];
+      if (!span) {
+        span = document.createElement('span');
+        monthsEl.appendChild(span);
+      }
+      span.textContent = month.label;
+      span.style.setProperty('--week', String(month.col));
     });
-    monthsEl.replaceChildren(months);
+    while (monthsEl.children.length > data.months.length) monthsEl.lastElementChild?.remove();
   }
 
   const cells = document.createDocumentFragment();
-  weeks.forEach((week, col) => {
+  weeks.forEach((week) => {
     week.forEach((day) => {
       const cell = document.createElement('span');
       cell.className = 'rd-contrib-cell';
@@ -645,7 +566,6 @@ function applyContributions(grid: HTMLElement, data: ContributionsData) {
       } else {
         cell.dataset.level = String(day.level);
         cell.dataset.date = day.date;
-        cell.style.setProperty('--d', `${(weeks.length - 1 - col) * 6}ms`);
         const tip = contributionTooltip(day);
         cell.dataset.tipEn = tip.en;
         cell.dataset.tipSk = tip.sk;
@@ -653,7 +573,6 @@ function applyContributions(grid: HTMLElement, data: ContributionsData) {
       cells.appendChild(cell);
     });
   });
-  grid.removeAttribute('data-shown');
   grid.replaceChildren(cells);
 
   if (totalEl) totalEl.textContent = data.total.toLocaleString('en-US');
@@ -668,7 +587,6 @@ function updateContribDayVisibility() {
 
   document.querySelectorAll<HTMLElement>('.rd-contrib-grid').forEach((grid) => {
     const cells = Array.from(grid.querySelectorAll<HTMLElement>('.rd-contrib-cell'));
-    const firstDateIndex = cells.findIndex((cell) => cell.dataset.date);
     const lastDateIndex = cells.findLastIndex((cell) => cell.dataset.date);
     if (lastDateIndex === -1) return;
 
@@ -680,14 +598,13 @@ function updateContribDayVisibility() {
         date = new Date(lastDate);
         date.setDate(date.getDate() + index - lastDateIndex);
       }
-      cell.toggleAttribute('data-past-empty', index < firstDateIndex);
       cell.toggleAttribute('data-tomorrow', date?.getTime() === tomorrow.getTime());
       cell.toggleAttribute('data-after-tomorrow', date !== undefined && date > tomorrow);
     });
   });
 }
 
-async function refreshContributions(grid: HTMLElement, key: string, currentSig: string) {
+async function refreshContributions(grid: HTMLElement, currentSig: string) {
   if (grid.dataset.contribFetching) return;
   grid.dataset.contribFetching = 'true';
   const data = await fetchContributions(SITE.handle);
@@ -695,15 +612,11 @@ async function refreshContributions(grid: HTMLElement, key: string, currentSig: 
   if (!data) return;
 
   const nextSig = contributionSignature(data);
-  // Keep the last seen signature so a later load can reveal instantly when
-  // the numbers have not changed; data is still revalidated every time.
-  writeContribCache(key, nextSig);
   if (nextSig === currentSig) return;
 
-  // Real new data: swap the calendar in and animate it once.
+  // Fresh numbers: swap the calendar in place, no animation.
   grid.dataset.contribSig = nextSig;
   applyContributions(grid, data);
-  revealContrib(grid, true);
 }
 
 function initContributions() {
@@ -711,17 +624,9 @@ function initContributions() {
     if (grid.dataset.contribInit) return;
     grid.dataset.contribInit = 'true';
 
-    const key = grid.dataset.contribKey || 'home';
     const sig = grid.dataset.contribSig ?? '';
-    const entry = readContribCache()[key];
-    // Already saw this exact calendar on a previous visit: show it instantly.
-    const unchanged = !!sig && entry?.sig === sig;
-    revealWhenVisible(grid, !unchanged);
-    if (!unchanged) writeContribCache(key, sig);
-
-    // Always revalidate: the fingerprint in localStorage only controls the
-    // reveal animation, never whether fresh numbers are loaded.
-    void refreshContributions(grid, key, sig);
+    // The build-time calendar is already visible; only revalidate the numbers.
+    void refreshContributions(grid, sig);
   });
   updateContribDayVisibility();
 }

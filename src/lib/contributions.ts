@@ -68,8 +68,8 @@ function buildContributions(days: unknown): ContributionsData | null {
 
 /**
  * Stable fingerprint of a calendar. Used to decide whether freshly fetched data
- * differs from what is already on the page (and therefore whether to animate).
- * Covers the dates as well as the counts, so a rolling window counts as new.
+ * differs from what is already on the page. Covers the dates as well as the
+ * counts, so a rolling window counts as new.
  */
 export function contributionSignature(data: ContributionsData): string {
   const counts = data.weeks

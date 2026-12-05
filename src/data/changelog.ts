@@ -28,6 +28,14 @@ export function changelogExcerpt(description: LocalizedText): LocalizedText {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-05',
+    title: { en: 'Instant contribution graph', sk: 'Okamžitý graf príspevkov' },
+    description: {
+      en: 'The graph renders with the page and fresh numbers swap in silently. Empty days match the link and button cards.',
+      sk: 'Graf sa zobrazí hneď so stránkou a nové čísla sa vložia potichu. Prázdne dni majú farbu kariet odkazov a tlačidiel.',
+    },
+  },
+  {
     date: '2026-11-30',
     title: { en: 'Clearer Back and copy controls', sk: 'Presnejšie ovládanie návratu a kopírovania' },
     description: {

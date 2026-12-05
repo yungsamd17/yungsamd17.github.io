@@ -63,9 +63,8 @@ const monthlyTotals = data
             class="rd-contrib-grid"
             data-contrib-grid
             data-contrib-sig={sig}
-            data-contrib-key="home"
           >
-            {data.weeks.map((week, col) =>
+            {data.weeks.map((week) =>
               week.map((day) => {
                 if (!day) {
                   return (
@@ -82,7 +81,6 @@ const monthlyTotals = data
                     class="rd-contrib-cell"
                     data-level={day.level}
                     data-date={day.date}
-                    style={`--d:${(data.weeks.length - 1 - col) * 6}ms`}
                     data-tip-en={tip.en}
                     data-tip-sk={tip.sk}
                     aria-hidden="true"

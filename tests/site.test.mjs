@@ -113,7 +113,7 @@ test('contribution graph revalidates data, dims tomorrow and hides later days', 
   assert.ok(lib.includes("cache: 'no-store'"));
   // no localStorage TTL may skip the refresh
   assert.ok(!app.includes('CONTRIB_CACHE_TTL'));
-  assert.ok(app.includes('void refreshContributions(grid, key, sig);'));
+  assert.ok(app.includes('void refreshContributions(grid, sig);'));
   assert.ok(app.includes("cell.toggleAttribute('data-tomorrow', date?.getTime() === tomorrow.getTime())"));
   assert.ok(app.includes("cell.toggleAttribute('data-after-tomorrow', date !== undefined && date > tomorrow)"));
   assert.match(css, /\.rd-contrib-cell\[data-tomorrow\]\s*\{\s*opacity: \.25;/);
