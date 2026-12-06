@@ -114,6 +114,21 @@ test('contribution graph revalidates data, dims tomorrow and hides later days', 
   // no localStorage TTL may skip the refresh
   assert.ok(!app.includes('CONTRIB_CACHE_TTL'));
   assert.ok(app.includes('void refreshContributions(grid, sig);'));
+  // the current week is padded to seven cells with placeholder future days
+  assert.ok(lib.includes('future: true'));
+  assert.ok(app.includes('if (!day || day.future)'));
+  // the freshest calendar is painted from localStorage before the reveal
+  assert.ok(app.includes("const CONTRIB_CACHE_KEY = 'contributions-cache';"));
+  assert.ok(app.includes('paintContribCache();'));
+  assert.ok(app.includes('writeContribCache(nextSig, data);'));
+  // a reshaped calendar (the new week column on a Sunday) must never swap in
+  // over the painted page
+  assert.ok(app.includes('function contribLayoutMatches(grid: HTMLElement, data: ContributionsData): boolean'));
+  assert.ok(app.includes('if (!contribLayoutMatches(grid, data)) return;'));
+  assert.ok(app.includes("main.style.getPropertyValue('--weeks') !== String(data.weeks.length)"));
+  // in-place cell updates let the level fade through the background transition
+  assert.ok(app.includes('if (sameDates) {'));
+  assert.match(css, /\.rd-contrib-cell\s*\{[^}]*transition: opacity \.15s ease, background-color \.18s ease;/);
   assert.ok(app.includes("cell.toggleAttribute('data-tomorrow', date?.getTime() === tomorrow.getTime())"));
   assert.ok(app.includes("cell.toggleAttribute('data-after-tomorrow', date !== undefined && date > tomorrow)"));
   assert.match(css, /\.rd-contrib-cell\[data-tomorrow\]\s*\{\s*opacity: \.25;/);
