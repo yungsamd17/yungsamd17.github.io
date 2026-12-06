@@ -298,7 +298,8 @@ Navigation scrolling is fully instant — no animated scroll-to-top and no anima
 The home page renders a GitHub contribution calendar.
 
 - **Build time:** `src/components/Contributions.astro` calls `fetchContributions()` in `src/lib/contributions.ts`, which reads the public [jogruber mirror](https://github-contributions-api.jogruber.de) (`?y=last` = the rolling year ending today). No token needed. If the request fails the section is simply left out of the page.
-- **Instant render:** cells are opaque by default, so the calendar paints with the page. The browser revalidates in the background and swaps in fresh numbers in place (no animation) only when the fingerprint changed; month labels are updated in place.
+- **Instant render:** cells are opaque by default, so the calendar paints with the page. The latest fetched calendar is remembered in localStorage and painted over the build-time one before the page is revealed, so returning visitors never watch it rebuild. The background refresh then swaps fresh numbers in place with a soft fade, but only while the shape (week columns and month labels) matches; a reshaped calendar waits for the next pre-reveal paint. Month labels mark only real, not placeholder, month starts.
+- **Complete weeks:** `buildContributions()` always fills the final column to seven cells. Days GitHub has not reported yet are placeholder entries (`future: true`): empty styling, no date, no tooltip. A Sunday or mid-week load renders the same grid as any other day.
 - **Fingerprint:** `contributionSignature()` hashes the dates, counts and levels, so a changed calendar is detectable without localStorage.
 - **Tooltip:** one shared, viewport-anchored tooltip (`[data-contrib-tip]`) shows the contribution count and the date with its year.
 - **Sizing:** squares and gaps scale with the site’s base font size. The calendar clips older weeks at the left edge as space narrows, keeping month labels aligned with their columns.
