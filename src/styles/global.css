@@ -1902,7 +1902,8 @@ h1 {
   border-radius: 2px;
   /* same surface as the link and button cards elsewhere on the page */
   background: var(--rd-surf);
-  transition: opacity .15s ease;
+  /* fresh numbers fade into place instead of snapping */
+  transition: opacity .15s ease, background-color .18s ease;
 }
 
 /* GitHub-like focus: hovering/clicking a cell dims every other date. */

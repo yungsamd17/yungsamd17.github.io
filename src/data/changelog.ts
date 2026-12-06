@@ -28,6 +28,14 @@ export function changelogExcerpt(description: LocalizedText): LocalizedText {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-06',
+    title: { en: 'Steady contribution graph', sk: 'Graf príspevkov bez poskokov' },
+    description: {
+      en: 'The graph now finishes the current week, remembers fresh numbers between visits and fades updates in, so nothing pops or shifts after the page loads.',
+      sk: 'Graf dokončí aktuálny týždeň, pamätá si čerstvé čísla medzi návštevami a mení sa plynulo, takže sa po načítaní nič nezjaví ani neposunie.',
+    },
+  },
+  {
     date: '2026-12-05',
     title: { en: 'Instant contribution graph', sk: 'Okamžitý graf príspevkov' },
     description: {

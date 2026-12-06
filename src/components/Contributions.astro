@@ -12,7 +12,7 @@ const totalLabel = data ? data.total.toLocaleString('en-US') : '';
 // A compact, screen-reader-friendly view of the same data: monthly totals.
 const monthlyTotals = data
   ? [...data.weeks.flat().reduce((acc, day) => {
-      if (!day) return acc;
+      if (!day || day.future) return acc;
       const month = new Date(`${day.date}T00:00:00Z`).getUTCMonth();
       acc.set(month, (acc.get(month) ?? 0) + day.count);
       return acc;
@@ -63,10 +63,13 @@ const monthlyTotals = data
             class="rd-contrib-grid"
             data-contrib-grid
             data-contrib-sig={sig}
+            data-contrib-to={data.to}
           >
             {data.weeks.map((week) =>
               week.map((day) => {
-                if (!day) {
+                if (!day || day.future) {
+                  // Empty cells carry no date or tooltip: leading padding, and
+                  // the placeholder days that finish the current week.
                   return (
                     <span
                       class="rd-contrib-cell"

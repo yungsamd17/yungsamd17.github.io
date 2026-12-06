@@ -1,7 +1,10 @@
-interface ContributionDay {
+export interface ContributionDay {
   date: string;
   count: number;
   level: number;
+  /** A day in the current week GitHub has not reported yet: an empty
+      placeholder that finishes the column and never shows a tooltip. */
+  future?: boolean;
 }
 
 export interface ContributionsData {
@@ -42,16 +45,24 @@ function buildContributions(days: unknown): ContributionsData | null {
   // final column has seven cells.
   const lead = new Date(`${valid[0].date}T00:00:00Z`).getUTCDay();
   const cells: (ContributionDay | null)[] = [...Array(lead).fill(null), ...valid];
-  while (cells.length % 7 !== 0) cells.push(null);
+  // Finish the current week with placeholder days so the final column always
+  // has seven cells; loading mid-week used to render a short column that grew
+  // into view when the numbers refreshed.
+  const lastDate = new Date(`${valid[valid.length - 1].date}T00:00:00Z`);
+  while (cells.length % 7 !== 0) {
+    lastDate.setUTCDate(lastDate.getUTCDate() + 1);
+    cells.push({ date: lastDate.toISOString().slice(0, 10), count: 0, level: 0, future: true });
+  }
 
   const weeks: (ContributionDay | null)[][] = [];
   for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
 
   const months: { label: string; col: number }[] = [];
   // Label a month only where it actually begins in that week (GitHub-style),
-  // so a partial first month does not get a stray label at column 0.
+  // so a partial first month does not get a stray label at column 0, and so a
+  // placeholder day never hints at a month that has not started.
   weeks.forEach((week, col) => {
-    const firstOfMonth = week.find((d) => d !== null && d.date.endsWith('-01'));
+    const firstOfMonth = week.find((d) => d !== null && !d.future && d.date.endsWith('-01'));
     if (!firstOfMonth) return;
     const month = new Date(`${firstOfMonth.date}T00:00:00Z`).getUTCMonth();
     months.push({ label: MONTHS[month], col });

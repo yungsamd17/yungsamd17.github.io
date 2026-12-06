@@ -1,7 +1,7 @@
 import { t, type UIKey } from '../i18n/ui';
 import { STAR_FILLED_PATH } from '../icons';
 import { SITE } from '../data/site';
-import { contributionSignature, contributionTooltip, fetchContributions, type ContributionsData } from '../lib/contributions';
+import { contributionSignature, contributionTooltip, fetchContributions, type ContributionDay, type ContributionsData } from '../lib/contributions';
 
 function getStorage(key: string): string | null {
   try {
@@ -527,9 +527,72 @@ function rememberedScroll(path: string): number {
 
 /* ── contributions: rendered with the page, revalidated in place ──
    The calendar is rendered at build time and paints with the page — no
-   reveal animation. On load the calendar is revalidated in the background;
-   when the numbers changed it is swapped in place without animating, so
-   nothing flashes. The API response is never served from an HTTP cache. */
+   reveal animation. The freshest calendar is also remembered in localStorage
+   and painted before the page is revealed, so a visitor never sees yesterday's
+   grid turn into today's. In the background the numbers are revalidated and
+   swapped in place, but only while the fresh calendar keeps the same shape
+   (week columns and month labels) as the one on screen. A rolling window from
+   a later day changes that shape — a new week column pops in and every date
+   shifts — so that swap waits for the next load's pre-reveal paint. The API
+   response is never served from an HTTP cache. */
+
+const CONTRIB_CACHE_KEY = 'contributions-cache';
+
+/** Read the remembered calendar. Accepts only well-formed entries, so a manual
+    edit of localStorage can never break the page. */
+function readContribCache(): { sig: string; data: ContributionsData } | null {
+  try {
+    const parsed = JSON.parse(getStorage(CONTRIB_CACHE_KEY) ?? 'null');
+    if (!parsed || typeof parsed.sig !== 'string' || !parsed.data || typeof parsed.data !== 'object') return null;
+    const data = parsed.data as ContributionsData;
+    if (
+      !Array.isArray(data.weeks) || !Array.isArray(data.months)
+      || typeof data.total !== 'number' || typeof data.from !== 'string' || typeof data.to !== 'string'
+    ) return null;
+    for (const week of data.weeks) {
+      if (!Array.isArray(week) || week.some((day) => day !== null && typeof day?.date !== 'string')) return null;
+    }
+    return { sig: parsed.sig, data };
+  } catch {
+    return null;
+  }
+}
+
+function writeContribCache(sig: string, data: ContributionsData) {
+  try {
+    setStorage(CONTRIB_CACHE_KEY, JSON.stringify({ sig, data }));
+  } catch {}
+}
+
+/** Paint the remembered calendar over the build-time one before the page is
+    revealed: the shape may change here, because nothing is on screen yet. */
+function paintContribCache() {
+  const cached = readContribCache();
+  if (!cached) return;
+  document.querySelectorAll<HTMLElement>('[data-contrib-grid]').forEach((grid) => {
+    const sig = grid.dataset.contribSig ?? '';
+    if (!sig || cached.sig === sig) return;
+    // Never paint remembered data older than what the build already shows.
+    const paintedTo = grid.dataset.contribTo ?? '';
+    if (paintedTo && cached.data.to < paintedTo) return;
+    grid.dataset.contribSig = cached.sig;
+    applyContributions(grid, cached.data);
+  });
+}
+
+/** True when the freshly fetched calendar matches the painted one in shape:
+    same number of week columns and the same month labels in the same
+    columns. The numbers may differ; the layout may not. */
+function contribLayoutMatches(grid: HTMLElement, data: ContributionsData): boolean {
+  const main = grid.parentElement;
+  if (!main || main.style.getPropertyValue('--weeks') !== String(data.weeks.length)) return false;
+  const spans = main.querySelectorAll<HTMLElement>('.rd-contrib-months span');
+  if (spans.length !== data.months.length) return false;
+  return data.months.every((month, index) => {
+    const span = spans[index];
+    return span.textContent === month.label && span.style.getPropertyValue('--week') === String(month.col);
+  });
+}
 
 /** Rebuild the calendar in place from fresh data (same markup as the build). */
 function applyContributions(grid: HTMLElement, data: ContributionsData) {
@@ -555,29 +618,52 @@ function applyContributions(grid: HTMLElement, data: ContributionsData) {
     while (monthsEl.children.length > data.months.length) monthsEl.lastElementChild?.remove();
   }
 
-  const cells = document.createDocumentFragment();
-  weeks.forEach((week) => {
-    week.forEach((day) => {
+  const days = weeks.flat();
+  // When the dates line up cell for cell, patch the squares in place so fresh
+  // levels fade in through the background transition. A different grid (the
+  // pre-reveal cached paint, or a rolled window) is rebuilt wholesale.
+  const existing = Array.from(grid.children) as HTMLElement[];
+  const sameDates = existing.length === days.length && days.every((day, index) => {
+    const date = !day || day.future ? undefined : day.date;
+    return existing[index].dataset.date === date;
+  });
+  if (sameDates) {
+    days.forEach((day, index) => paintContributionCell(existing[index], day));
+  } else {
+    const cells = document.createDocumentFragment();
+    days.forEach((day) => {
       const cell = document.createElement('span');
-      cell.className = 'rd-contrib-cell';
-      cell.setAttribute('aria-hidden', 'true');
-      if (!day) {
-        cell.setAttribute('data-empty', '');
-      } else {
-        cell.dataset.level = String(day.level);
-        cell.dataset.date = day.date;
-        const tip = contributionTooltip(day);
-        cell.dataset.tipEn = tip.en;
-        cell.dataset.tipSk = tip.sk;
-      }
+      paintContributionCell(cell, day);
       cells.appendChild(cell);
     });
-  });
-  grid.replaceChildren(cells);
+    grid.replaceChildren(cells);
+  }
 
   if (totalEl) totalEl.textContent = data.total.toLocaleString('en-US');
   if (rangeEl) rangeEl.textContent = `${data.from} / ${data.to}`;
+  grid.dataset.contribTo = data.to;
   updateContribDayVisibility();
+}
+
+/** Paint one calendar cell, in place or new: an empty (or placeholder) square
+    with no date, or a dated square with a level and tooltips. */
+function paintContributionCell(cell: HTMLElement, day: ContributionDay | null) {
+  cell.className = 'rd-contrib-cell';
+  cell.setAttribute('aria-hidden', 'true');
+  if (!day || day.future) {
+    cell.removeAttribute('data-level');
+    cell.removeAttribute('data-date');
+    cell.removeAttribute('data-tip-en');
+    cell.removeAttribute('data-tip-sk');
+    cell.setAttribute('data-empty', '');
+    return;
+  }
+  cell.removeAttribute('data-empty');
+  cell.dataset.level = String(day.level);
+  cell.dataset.date = day.date;
+  const tip = contributionTooltip(day);
+  cell.dataset.tipEn = tip.en;
+  cell.dataset.tipSk = tip.sk;
 }
 
 function updateContribDayVisibility() {
@@ -613,8 +699,14 @@ async function refreshContributions(grid: HTMLElement, currentSig: string) {
 
   const nextSig = contributionSignature(data);
   if (nextSig === currentSig) return;
+  writeContribCache(nextSig, data);
 
-  // Fresh numbers: swap the calendar in place, no animation.
+  // A different-shaped calendar (a new week column, shifted month labels)
+  // would visibly pop in over the painted page, so leave it for the cached
+  // pre-reveal paint of the next load instead.
+  if (!contribLayoutMatches(grid, data)) return;
+
+  // Fresh numbers on the same shape: swap the calendar in place, no animation.
   grid.dataset.contribSig = nextSig;
   applyContributions(grid, data);
 }
@@ -1085,6 +1177,9 @@ function initPage() {
       window.scrollTo({ top: target, left: 0, behavior: 'instant' });
     }
   }
+  // The remembered calendar replaces the build-time one while the page is
+  // still hidden, so weeks and month labels never visibly reshuffle.
+  paintContribCache();
   // Reveal the page now that the scroll position is correct.
   document.documentElement.style.visibility = '';
   initLang();
