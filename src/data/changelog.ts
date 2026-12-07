@@ -28,6 +28,14 @@ export function changelogExcerpt(description: LocalizedText): LocalizedText {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-07',
+    title: { en: 'System theme first', sk: 'Systémová téma prvá' },
+    description: {
+      en: 'The theme menu now starts with System, followed by Light and Dark.',
+      sk: 'Ponuka tém teraz začína voľbou Systém, za ňou nasledujú Svetlá a Tmavá.',
+    },
+  },
+  {
     date: '2026-12-06',
     title: { en: 'Steady contribution graph', sk: 'Graf príspevkov bez poskokov' },
     description: {
