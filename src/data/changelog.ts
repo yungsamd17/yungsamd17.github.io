@@ -29,6 +29,14 @@ export function changelogExcerpt(description: LocalizedText): LocalizedText {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-11',
+    title: { en: 'Font stays Inter on slow loads', sk: 'Písmo zostane Inter aj pri pomalom načítaní' },
+    description: {
+      en: 'Inter now gets a short window to arrive on slow mobile loads, with a metric-matched fallback so text barely moves when it swaps in.',
+      sk: 'Inter má teraz pri pomalom načítaní na mobile krátky čas na príchod a náhradné písmo je prispôsobené jeho mieram, takže sa text pri výmene takmer nepohne.',
+    },
+  },
+  {
+    date: '2026-12-11',
     title: { en: 'Today is always clickable', sk: 'Dnešok sa dá vždy kliknúť' },
     description: {
       en: 'The current day in the contribution graph now shows its tooltip even before any contributions land that day.',

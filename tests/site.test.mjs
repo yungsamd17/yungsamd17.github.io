@@ -104,6 +104,27 @@ test('snack bar is shown by default', () => {
   assert.ok(docs.includes('**off** (toasts shown'));
 });
 
+test('Inter is self-hosted and gets a fallback swap window', () => {
+  const layout = read('src/layouts/BaseLayout.astro');
+
+  // both subsets are bundled and preloaded, never loaded from a CDN
+  assert.ok(layout.includes("from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url'"));
+  assert.ok(layout.includes("from '@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2?url'"));
+  assert.equal(layout.match(/rel="preload" as="font"/g)?.length, 2);
+  // fallback, not optional: optional abandons Inter after ~100ms, so a slow
+  // mobile load rendered the whole page in the fallback font until refresh
+  assert.equal(layout.match(/font-display:fallback;/g)?.length, 2);
+  assert.ok(!layout.includes('font-display:optional'));
+  // the fallback face is metric-matched to Inter, so the swap moves layout
+  // as little as possible, and it sits second in the font stack
+  assert.ok(layout.includes("font-family:'Inter Fallback'"));
+  assert.ok(layout.includes('size-adjust:103%'));
+  assert.ok(layout.includes('ascent-override:94.05%'));
+  assert.ok(layout.includes('descent-override:23.42%'));
+  const css = read('src/styles/global.css');
+  assert.ok(css.includes('--font-sans: "Inter Variable", "Inter Fallback",'));
+});
+
 test('contribution graph revalidates data, dims tomorrow and hides later days', () => {
   const app = read('src/scripts/app.ts');
   const lib = read('src/lib/contributions.ts');

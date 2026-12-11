@@ -35,7 +35,7 @@ Documentation for [yungsamd17.github.io](https://yungsamd17.github.io) - Sam's p
 | [Astro 7](https://astro.build) | Static site framework — zero JS by default |
 | [Tailwind CSS 4](https://tailwindcss.com) | Utility-first styling with `@theme` tokens |
 | [TypeScript](https://www.typescriptlang.org) | Strict typing across data, i18n and scripts |
-| [@fontsource-variable/inter](https://fontsource.org/fonts/inter) | Self-hosted Inter, no font CDN |
+| [@fontsource-variable/inter](https://fontsource.org/fonts/inter) | Self-hosted Inter, no font CDN. Both subsets are preloaded with `font-display: fallback`, so Inter gets a short window to swap in on slow mobile loads; `optional` abandoned it after ~100ms and left the whole page in the fallback font until a refresh. The `Inter Fallback` face metric-matches Roboto/Arial to Inter (`size-adjust` and vertical overrides) so the swap barely moves layout |
 | [GitHub Actions](https://github.com/features/actions) | Build, test, and deploy on pushes to `main` |
 
 ---

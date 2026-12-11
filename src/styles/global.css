@@ -8,7 +8,7 @@
   --color-lo: var(--lo);
   --color-dim: var(--dim);
   --color-item: var(--item);
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Inter Fallback", ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
