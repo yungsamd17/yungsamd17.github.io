@@ -129,6 +129,10 @@ test('contribution graph revalidates data, dims tomorrow and hides later days', 
   // in-place cell updates let the level fade through the background transition
   assert.ok(app.includes('if (sameDates) {'));
   assert.match(css, /\.rd-contrib-cell\s*\{[^}]*transition: opacity \.15s ease, background-color \.18s ease;/);
+  // today is promoted from trailing padding to a real zero day, so it stays
+  // clickable with a tooltip even when the painted data ends before it
+  assert.ok(app.includes("if (!cell.dataset.date && date?.getTime() === today.getTime())"));
+  assert.ok(app.includes('paintContributionCell(cell, { date: iso, count: 0, level: 0 });'));
   assert.ok(app.includes("cell.toggleAttribute('data-tomorrow', date?.getTime() === tomorrow.getTime())"));
   assert.ok(app.includes("cell.toggleAttribute('data-after-tomorrow', date !== undefined && date > tomorrow)"));
   assert.match(css, /\.rd-contrib-cell\[data-tomorrow\]\s*\{\s*opacity: \.25;/);

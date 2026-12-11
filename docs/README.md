@@ -303,7 +303,7 @@ The home page renders a GitHub contribution calendar.
 - **Fingerprint:** `contributionSignature()` hashes the dates, counts and levels, so a changed calendar is detectable without localStorage.
 - **Tooltip:** one shared, viewport-anchored tooltip (`[data-contrib-tip]`) shows the contribution count and the date with its year.
 - **Sizing:** squares and gaps scale with the site’s base font size. The calendar clips older weeks at the left edge as space narrows, keeping month labels aligned with their columns.
-- **Cell states:** empty cells use the same surface colour as the link and button cards, tomorrow is dimmed and non-interactive, and later days are hidden.
+- **Cell states:** empty cells use the same surface colour as the link and button cards, tomorrow is dimmed and non-interactive, and later days are hidden. Today is always a real, clickable day: when the painted data ends before today (a stale build or cache, or no contributions yet today), `updateContribDayVisibility()` promotes today's placeholder to a dated zero day with a tooltip, and the background refresh replaces the zero with the real count when it lands.
 
 ---
 

@@ -28,6 +28,14 @@ export function changelogExcerpt(description: LocalizedText): LocalizedText {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-11',
+    title: { en: 'Today is always clickable', sk: 'Dnešok sa dá vždy kliknúť' },
+    description: {
+      en: 'The current day in the contribution graph now shows its tooltip even before any contributions land that day.',
+      sk: 'Aktuálny deň v grafe príspevkov teraz ukáže popis aj predtým, než v ten deň pribudnú nejaké príspevky.',
+    },
+  },
+  {
     date: '2026-12-07',
     title: { en: 'System theme first', sk: 'Systémová téma prvá' },
     description: {

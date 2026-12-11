@@ -667,8 +667,9 @@ function paintContributionCell(cell: HTMLElement, day: ContributionDay | null) {
 }
 
 function updateContribDayVisibility() {
-  const tomorrow = new Date();
-  tomorrow.setHours(0, 0, 0, 0);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const tomorrow = new Date(today);
   tomorrow.setDate(tomorrow.getDate() + 1);
 
   document.querySelectorAll<HTMLElement>('.rd-contrib-grid').forEach((grid) => {
@@ -683,6 +684,17 @@ function updateContribDayVisibility() {
       if (!date && index > lastDateIndex) {
         date = new Date(lastDate);
         date.setDate(date.getDate() + index - lastDateIndex);
+      }
+      // Today is always a real, clickable day, even when the painted data
+      // ends before it (a stale build or cache, or no contributions yet
+      // today) and it would otherwise sit in the trailing padding as an
+      // empty placeholder with no date or tooltip. The background refresh
+      // replaces the zero with the real count when it lands. Earlier
+      // missing days stay empty rather than claiming a count for them.
+      if (!cell.dataset.date && date?.getTime() === today.getTime()) {
+        const pad = (n: number) => String(n).padStart(2, '0');
+        const iso = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+        paintContributionCell(cell, { date: iso, count: 0, level: 0 });
       }
       cell.toggleAttribute('data-tomorrow', date?.getTime() === tomorrow.getTime());
       cell.toggleAttribute('data-after-tomorrow', date !== undefined && date > tomorrow);
