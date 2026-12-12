@@ -160,7 +160,17 @@ test('contribution graph revalidates data, dims tomorrow and hides later days', 
   assert.match(css, /\.rd-contrib-cell\[data-tomorrow\]\s*\{\s*pointer-events: none;/);
   assert.match(css, /\.rd-contrib-cell\[data-after-tomorrow\]\s*\{\s*visibility: hidden;\s*pointer-events: none;/);
   assert.ok(app.includes('.rd-contrib-cell:not([data-empty], [data-tomorrow], [data-after-tomorrow])'));
-  assert.match(css, /@media \(pointer: coarse\)\s*\{[^}]*\.rd-contrib-cell\[data-date\]:not\(\[data-tomorrow\], \[data-after-tomorrow\]\)::after\s*\{[^}]*inset: calc\(var\(--gap\) \/ -2\);/);
+  // forgiving hit areas for every pointer: dated cells fill the gaps, and
+  // edge dates reach past the graph so a slightly-off click still lands
+  assert.match(css, /\.rd-contrib-cell\[data-date\]:not\(\[data-tomorrow\], \[data-after-tomorrow\]\)::after\s*\{[^}]*inset: calc\(var\(--gap\) \/ -2\);/);
+  assert.ok(css.includes('--edge-slop: .4375rem;'));
+  assert.ok(css.includes(':nth-child(7n+1):not([data-tomorrow], [data-after-tomorrow])::after'));
+  assert.ok(css.includes(':nth-child(7n):not([data-tomorrow], [data-after-tomorrow])::after'));
+  assert.ok(css.includes(':nth-last-child(-n+7):not([data-tomorrow], [data-after-tomorrow])::after'));
+  assert.ok(css.includes(':nth-child(7n+1):nth-last-child(-n+7)'));
+  assert.ok(css.includes(':nth-child(7n):nth-last-child(-n+7)'));
+  // the clip must leave room for the edge hit areas on top, right and bottom
+  assert.ok(css.includes('clip-path: inset(-.5rem -.5rem -.5rem 0);'));
 });
 
 test('user-facing copy avoids em dashes', () => {

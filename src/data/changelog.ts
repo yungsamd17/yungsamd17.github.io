@@ -28,6 +28,14 @@ export function changelogExcerpt(description: LocalizedText): LocalizedText {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-12',
+    title: { en: 'Easier to tap graph dates', sk: 'Dátumy v grafe sa ľahšie ťukajú' },
+    description: {
+      en: 'Dates in the contribution graph now forgive slightly-off clicks and taps, especially along the top, bottom and right edges.',
+      sk: 'Dátumy v grafe príspevkov teraz odpustia mierne nepresné kliknutia a ťuknutia, najmä pri hornom, dolnom a pravom okraji.',
+    },
+  },
+  {
     date: '2026-12-11',
     title: { en: 'Font stays Inter on slow loads', sk: 'Písmo zostane Inter aj pri pomalom načítaní' },
     description: {

@@ -1817,6 +1817,7 @@ h1 {
   --week-size: calc(var(--cell-size) + var(--gap));
   --month-height: 1.125rem;
   --month-gap: .25rem;
+  --edge-slop: .4375rem;
   position: relative;
   display: flex;
   gap: .625rem;
@@ -1846,7 +1847,7 @@ h1 {
   gap: var(--month-gap);
   flex: 1;
   min-width: 0;
-  clip-path: inset(-.1875rem -.1875rem -.1875rem 0);
+  clip-path: inset(-.5rem -.5rem -.5rem 0);
 }
 
 /* soft fade marking the graph's clipped left edge (months included) */
@@ -1927,13 +1928,32 @@ h1 {
   pointer-events: none;
 }
 
-@media (pointer: coarse) {
-  /* Fill the gaps between date targets without changing the drawn squares. */
-  .rd-contrib-cell[data-date]:not([data-tomorrow], [data-after-tomorrow])::after {
-    content: '';
-    position: absolute;
-    inset: calc(var(--gap) / -2);
-  }
+/* Forgiving hit areas without changing the drawn squares: every dated cell
+   fills the gaps around it, and edge dates (Sundays on top, Saturdays at the
+   bottom, the current week on the right) also reach a few pixels past the
+   graph, where there is no neighbouring date to catch a slightly-off click
+   or tap. Cells are in week columns, Sunday first, so row position is
+   nth-child within each group of seven and the current week is the last
+   seven cells. */
+.rd-contrib-cell[data-date]:not([data-tomorrow], [data-after-tomorrow])::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--gap) / -2);
+}
+.rd-contrib-grid > .rd-contrib-cell[data-date]:nth-child(7n+1):not([data-tomorrow], [data-after-tomorrow])::after {
+  inset: calc(var(--edge-slop) * -1) calc(var(--gap) / -2) calc(var(--gap) / -2);
+}
+.rd-contrib-grid > .rd-contrib-cell[data-date]:nth-child(7n):not([data-tomorrow], [data-after-tomorrow])::after {
+  inset: calc(var(--gap) / -2) calc(var(--gap) / -2) calc(var(--edge-slop) * -1);
+}
+.rd-contrib-grid > .rd-contrib-cell[data-date]:nth-last-child(-n+7):not([data-tomorrow], [data-after-tomorrow])::after {
+  inset: calc(var(--gap) / -2) calc(var(--edge-slop) * -1) calc(var(--gap) / -2) calc(var(--gap) / -2);
+}
+.rd-contrib-grid > .rd-contrib-cell[data-date]:nth-child(7n+1):nth-last-child(-n+7):not([data-tomorrow], [data-after-tomorrow])::after {
+  inset: calc(var(--edge-slop) * -1) calc(var(--edge-slop) * -1) calc(var(--gap) / -2) calc(var(--gap) / -2);
+}
+.rd-contrib-grid > .rd-contrib-cell[data-date]:nth-child(7n):nth-last-child(-n+7):not([data-tomorrow], [data-after-tomorrow])::after {
+  inset: calc(var(--gap) / -2) calc(var(--edge-slop) * -1) calc(var(--edge-slop) * -1) calc(var(--gap) / -2);
 }
 
 .rd-contrib-cell[data-level="1"] { background: var(--gh1); }
