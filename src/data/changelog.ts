@@ -28,6 +28,14 @@ export function changelogExcerpt(description: LocalizedText): LocalizedText {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-16',
+    title: { en: 'Small behind-the-scenes update', sk: 'Malá aktualizácia v pozadí' },
+    description: {
+      en: 'Minor maintenance and documentation updates. Nothing about how the site looks or works has changed.',
+      sk: 'Menšia údržba a aktualizácia dokumentácie. Vzhľad ani fungovanie stránky sa nezmenili.',
+    },
+  },
+  {
     date: '2026-12-12',
     title: { en: 'Easier to tap graph dates', sk: 'Dátumy v grafe sa ľahšie ťukajú' },
     description: {

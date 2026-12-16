@@ -446,4 +446,4 @@ This project is licensed under the MIT License - see the [LICENSE](../LICENSE) f
 
 ---
 
-**Last updated:** November 2026
+**Last updated:** December 2026
