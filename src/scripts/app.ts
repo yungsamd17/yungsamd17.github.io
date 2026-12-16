@@ -1253,6 +1253,25 @@ document.addEventListener('astro:after-swap', () => {
 
 document.addEventListener('astro:page-load', initPage);
 
+// GoatCounter visit counts. The script's automatic counting is disabled in
+// BaseHead.astro (no_onload) because ClientRouter swaps pages without a
+// reload; astro:page-load fires on the first load and after every swap, so
+// counting here covers each page exactly once. Only the first count keeps
+// the real referrer, later ones are internal navigation.
+type GoatCounter = {
+  count?: (options: { path: string; referrer?: () => string }) => void;
+};
+let countedFirstPage = false;
+document.addEventListener('astro:page-load', () => {
+  const goatcounter = (window as { goatcounter?: GoatCounter }).goatcounter;
+  if (!goatcounter?.count) return;
+  goatcounter.count({
+    path: location.pathname + location.search,
+    ...(countedFirstPage ? { referrer: () => '' } : {}),
+  });
+  countedFirstPage = true;
+});
+
 // Keep the homepage's remembered scroll position fresh on reload.
 window.addEventListener('pagehide', () => {
   if (pageKey(location.pathname) === '/') rememberScroll(location.pathname, window.scrollY);

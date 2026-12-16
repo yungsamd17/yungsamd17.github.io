@@ -122,4 +122,12 @@ const personSchema = {
   })();
 </script>
 
+{/* GoatCounter: anonymous, cookieless visit counts. Automatic counting is
+    off because ClientRouter swaps pages without a reload; app.ts counts
+    each astro:page-load instead, so every page is counted exactly once. */}
+<script is:inline>
+  window.goatcounter = { no_onload: true };
+</script>
+<script is:inline defer data-goatcounter="https://yungsamd17.goatcounter.com/count" src="https://gc.zgo.at/count.js"></script>
+
 <ClientRouter />

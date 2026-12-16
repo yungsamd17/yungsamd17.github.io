@@ -23,6 +23,7 @@ Documentation for [yungsamd17.github.io](https://yungsamd17.github.io) - Sam's p
 - [Dynamic OG Images](#dynamic-og-images)
 - [Icons & Manifest](#icons--manifest)
 - [Downloader](#downloader)
+- [Analytics](#analytics)
 - [Deployment](#deployment)
 - [Commit Message Types](#commit-message-types)
 
@@ -393,6 +394,12 @@ Project icons live in `public/projects/` as SVG (small and crisp at any size).
 ## Downloader
 
 `/downloader` downloads one plugin or theme from [yungsamd17/BetterDiscordAddons](https://github.com/yungsamd17/BetterDiscordAddons) at a time. It uses vanilla JavaScript, a fixed dark theme and inline SVG icons. See [the downloader README](../public/downloader/README.md) for URL examples.
+
+---
+
+## Analytics
+
+Visits are counted with [GoatCounter](https://www.goatcounter.com) (`yungsamd17.goatcounter.com`): anonymous and cookieless, with no personal data. The snippet lives in `src/components/BaseHead.astro`, so every page is covered. Automatic counting is disabled (`no_onload`) because `ClientRouter` swaps pages without a reload; `src/scripts/app.ts` counts each `astro:page-load` instead, which fires on the first load and after every swap, so each page is counted exactly once. Only the first count keeps the real referrer, later counts are internal navigation. There is no CSP or service worker on this site to allowlist.
 
 ---
 

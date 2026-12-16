@@ -173,6 +173,20 @@ test('contribution graph revalidates data, dims tomorrow and hides later days', 
   assert.ok(css.includes('clip-path: inset(-.5rem -.5rem -.5rem 0);'));
 });
 
+test('GoatCounter counts every page once, including view-transition swaps', () => {
+  const head = read('src/components/BaseHead.astro');
+  const app = read('src/scripts/app.ts');
+
+  // snippet in the shared head, automatic counting off
+  assert.ok(head.includes('data-goatcounter="https://yungsamd17.goatcounter.com/count"'));
+  assert.ok(head.includes('src="https://gc.zgo.at/count.js"'));
+  assert.ok(head.includes('window.goatcounter = { no_onload: true };'));
+  // manual counting on astro:page-load covers the first load and every swap
+  assert.ok(app.includes("document.addEventListener('astro:page-load', () => {"));
+  assert.ok(app.includes('path: location.pathname + location.search'));
+  assert.ok(app.includes('countedFirstPage'));
+});
+
 test('user-facing copy avoids em dashes', () => {
   for (const path of ['src/data/site.ts', 'src/data/history.ts', 'src/data/changelog.ts', 'src/i18n/ui.ts']) {
     assert.ok(!/[—–]/.test(read(path)), `dash found in ${path}`);
