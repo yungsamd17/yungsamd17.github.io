@@ -22,6 +22,25 @@
   --item: #a0a0a8;
   /* keep in sync with THEME_TRANSITION_MS in src/scripts/app.ts */
   --theme-transition: 300ms;
+  /* Fluid spacing, interpolated between a 384px phone viewport and the
+     720px content cap. Browser zoom changes the layout viewport width,
+     so breakpoint steps made padding, toolbar controls and menu offsets
+     jump mid-zoom (16px to 20px page padding at 481px, controls 32px to
+     24px). clamp() keeps every value continuous across zoom levels while
+     preserving the phone and desktop endpoints. */
+  --pad-x: clamp(16px, calc(11.43px + 1.19vw), 20px);
+  --toolbar-pad-top: clamp(12px, calc(7.43px + 1.19vw), 16px);
+  --page-pad-bottom: clamp(64px, calc(27.43px + 9.52vw), 96px);
+  --footer-pad-top: clamp(20px, calc(15.43px + 1.19vw), 24px);
+  --footer-pad-bottom: clamp(32px, calc(13.71px + 4.76vw), 48px);
+  --avatar-size: clamp(56px, calc(46.86px + 2.38vw), 64px);
+  --card-icon-size: clamp(42px, calc(35.14px + 1.79vw), 48px);
+  --card-icon-radius: clamp(11px, calc(9.86px + .3vw), 12px);
+  --card-gap: clamp(10px, calc(7.71px + .6vw), 12px);
+  --header-margin: clamp(22px, calc(17.43px + 1.19vw), 26px);
+  --opt-pad-y: clamp(12px, calc(9.71px + .6vw), 14px);
+  --opt-pad-x: clamp(14px, calc(11.71px + .6vw), 16px);
+  --opt-gap: clamp(12px, calc(7.43px + 1.19vw), 16px);
 }
 
 [data-theme="light"] {
@@ -339,7 +358,7 @@ html[data-theme-mode="dark"] .theme-icon-dark { display: grid; }
 
 /* ── dropdown menus ── */
 .rd-toolbar {
-  --toolbar-control-size: 24px;
+  --toolbar-control-size: clamp(24px, calc(48px - 3.33vw), 32px);
   --toolbar-highlight: color-mix(in oklab, var(--hi) 8%, transparent);
   --toolbar-press: color-mix(in oklab, var(--hi) 14%, transparent);
   --menu-surface: var(--bg);
@@ -741,8 +760,8 @@ html[data-pageglow="off"] body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 14px 16px;
+  gap: var(--opt-gap);
+  padding: var(--opt-pad-y) var(--opt-pad-x);
   border-radius: 14px;
   background: var(--dim);
   border: 1px solid var(--lo);
@@ -765,14 +784,14 @@ html[data-pageglow="off"] body {
 
 .opt-label {
   color: var(--hi);
-  font-size: .9rem;
+  font-size: clamp(.86rem, calc(.814rem + .119vw), .9rem);
   font-weight: 500;
   line-height: 1.35;
 }
 
 .opt-desc {
   color: var(--mid);
-  font-size: .78rem;
+  font-size: clamp(.75rem, calc(.716rem + .089vw), .78rem);
   font-weight: 300;
   line-height: 1.5;
   text-wrap: pretty;
@@ -827,12 +846,6 @@ html[data-pageglow="off"] body {
   outline-offset: 3px;
 }
 
-@media (max-width: 480px) {
-  .opt { padding: 12px 14px; gap: 12px; }
-  .opt-label { font-size: .86rem; }
-  .opt-desc { font-size: .75rem; }
-}
-
 /* theme switch transition picker: one selectable card per mode */
 .extras-fieldset {
   margin: 0;
@@ -857,8 +870,8 @@ html[data-pageglow="off"] body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 14px 16px;
+  gap: var(--opt-gap);
+  padding: var(--opt-pad-y) var(--opt-pad-x);
   border-radius: 14px;
   background: var(--dim);
   border: 1px solid var(--lo);
@@ -912,15 +925,6 @@ html[data-pageglow="off"] body {
   outline-offset: 3px;
 }
 
-@media (max-width: 480px) {
-  .vt-opt { padding: 12px 14px; gap: 12px; }
-}
-
-/* ── mobile ── */
-@media (max-width: 480px) {
-  .rd-toolbar { --toolbar-control-size: 32px; }
-}
-
 /* ── card-based layout ── */
 .proj-item { position: relative; }
 .proj-overlay {
@@ -967,7 +971,7 @@ html[data-pageglow="off"] body {
   width: 100%;
   max-width: 720px;
   margin: 0 auto;
-  padding: 16px 20px 20px;
+  padding: var(--toolbar-pad-top) var(--pad-x) var(--pad-x);
 }
 
 .rd-crumb {
@@ -1042,23 +1046,19 @@ html[data-pageglow="off"] body {
 /* ── page shell ── */
 .page {
   max-width: 720px;
-  padding: 0 20px 80px;
-}
-
-@media (min-width: 640px) {
-  .page { padding: 0 20px 96px; }
+  padding: 0 var(--pad-x) var(--page-pad-bottom);
 }
 
 .site-footer {
   max-width: 720px;
-  padding: 24px 20px 48px;
+  padding: var(--footer-pad-top) var(--pad-x) var(--footer-pad-bottom);
   text-align: left;
 }
 
 /* ── hero ── */
 .site-header {
   align-items: flex-start;
-  margin-bottom: 26px;
+  margin-bottom: var(--header-margin);
 }
 
 .identity { align-items: center; gap: 16px; }
@@ -1066,8 +1066,8 @@ html[data-pageglow="off"] body {
 .avatar {
   display: block;
   flex-shrink: 0;
-  width: 64px;
-  height: 64px;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
   border-radius: 50%;
   object-fit: cover;
   background: var(--bg);
@@ -1249,9 +1249,9 @@ h1 {
   line-height: 1;
   position: relative;
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) auto;
+  grid-template-columns: var(--card-icon-size) minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
+  gap: var(--card-gap);
   margin-bottom: 8px;
   padding: 12px 14px;
   border-radius: 14px;
@@ -1265,9 +1265,9 @@ h1 {
   position: relative;
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
+  width: var(--card-icon-size);
+  height: var(--card-icon-size);
+  border-radius: var(--card-icon-radius);
   overflow: hidden;
   background: color-mix(in oklab, var(--accent) 16%, transparent);
   box-shadow: none;
@@ -1359,9 +1359,9 @@ h1 {
 
 .proj-item {
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
+  grid-template-columns: var(--card-icon-size) minmax(0, 1fr);
   align-items: start;
-  gap: 12px;
+  gap: var(--card-gap);
   overflow: hidden;
   padding: 13px;
   border-radius: 16px;
@@ -1376,9 +1376,9 @@ h1 {
   position: relative;
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
+  width: var(--card-icon-size);
+  height: var(--card-icon-size);
+  border-radius: var(--card-icon-radius);
   overflow: hidden;
   background: var(--icon-bg, color-mix(in oklab, var(--accent) 16%, transparent));
   box-shadow: none;
@@ -1550,12 +1550,8 @@ h1 {
 /* ── links page ── */
 .links-container {
   max-width: 720px;
-  padding: 0 20px 80px;
+  padding: 0 var(--pad-x) var(--page-pad-bottom);
   justify-content: flex-start;
-}
-
-@media (min-width: 640px) {
-  .links-container { padding-bottom: 96px; }
 }
 
 .links-list {
@@ -2029,15 +2025,3 @@ html[data-textanim="off"] .tagline.tagline-fadeout {
   animation: tagline-fadeout .48s ease-in-out forwards !important;
 }
 
-@media (max-width: 480px) {
-  .rd-toolbar { padding: 12px 16px 16px; }
-  .page { padding: 0 16px 64px; }
-  .links-container { padding: 0 16px 64px; }
-  .site-footer { padding: 20px 16px 32px; }
-  .site-header { margin-bottom: 22px; }
-  .avatar { width: 56px; height: 56px; }
-  .proj-item { grid-template-columns: 42px minmax(0, 1fr); gap: 10px; }
-  .proj-icon-wrap { width: 42px; height: 42px; border-radius: 11px; }
-  .featured-link { grid-template-columns: 42px minmax(0, 1fr) auto; gap: 10px; }
-  .featured-icon-wrap { width: 42px; height: 42px; border-radius: 11px; }
-}

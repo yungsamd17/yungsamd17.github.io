@@ -28,6 +28,14 @@ export function changelogExcerpt(description: LocalizedText): LocalizedText {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-19',
+    title: { en: 'Zooming no longer shifts the layout', sk: 'Priblíženie už neposúva rozloženie' },
+    description: {
+      en: 'Page spacing, toolbar buttons and menus now scale smoothly when zooming in or out, instead of jumping at one point.',
+      sk: 'Odstupy na stránke, tlačidlá v lište a ponuky sa teraz pri približovaní a vzďaľovaní menia plynulo, bez skoku v jednom bode.',
+    },
+  },
+  {
     date: '2026-12-16',
     title: { en: 'Small behind-the-scenes update', sk: 'Malá aktualizácia v pozadí' },
     description: {

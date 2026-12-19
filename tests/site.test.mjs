@@ -280,3 +280,13 @@ test('build artifacts (when dist exists)', { skip: !existsSync(join(root, 'dist/
   assert.ok(dist('404.html').includes('name="robots" content="noindex"'), '404 must stay out of search results');
   assert.ok(!dist('index.html').includes('data-redesign'));
 });
+
+test('spacing is fluid across zoom levels, with no breakpoint steps', () => {
+  const css = read('src/styles/global.css');
+  // Browser zoom changes the layout viewport width; a max-width spacing
+  // breakpoint made padding and toolbar controls jump mid-zoom.
+  assert.ok(!css.includes('@media (max-width: 480px)'));
+  assert.ok(css.includes('--pad-x: clamp(16px,'));
+  assert.ok(css.includes('--toolbar-control-size: clamp(24px,'));
+  assert.ok(css.includes('padding: var(--toolbar-pad-top) var(--pad-x) var(--pad-x);'));
+});
