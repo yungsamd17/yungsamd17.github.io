@@ -176,6 +176,8 @@ Tokens live in `src/styles/global.css` and are mapped into Tailwind via `@theme 
 
 Layout classes include `.page`, `.link-list`, `.featured-link`, `.proj-item` and `.about-text`. The page uses a 720px centred column with an optional radial glow.
 
+Spacing is fluid, not breakpoint-based. Page padding, toolbar padding and control size, avatar and card icon sizes, card gaps and option-card padding are `clamp()` tokens (`--pad-x`, `--toolbar-control-size`, `--avatar-size`, `--card-icon-size` and friends in `:root`) interpolated between a 384px phone viewport and the 720px content cap. Browser zoom changes the layout viewport width, so the old `max-width: 480px` spacing steps made padding, toolbar buttons and menu offsets jump mid-zoom; do not reintroduce spacing breakpoints. Structural breakpoints (two-column grids at 620px) remain.
+
 App-like viewport behavior: `html` gets a definite height and `body` uses `min-height: 100dvh`, so pages fit the visible screen exactly (no browser-toolbar overflow) and only scroll when content genuinely exceeds it.
 
 ### Card-based layout
