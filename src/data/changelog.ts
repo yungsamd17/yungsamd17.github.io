@@ -28,6 +28,14 @@ export function changelogExcerpt(description: LocalizedText): LocalizedText {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-20',
+    title: { en: 'New week shows in the graph right away', sk: 'Nový týždeň sa v grafe ukáže hneď' },
+    description: {
+      en: 'On Sundays the contribution graph now adds the new week column immediately, instead of waiting for the next visit.',
+      sk: 'Graf príspevkov teraz v nedeľu pridá stĺpec nového týždňa hneď, bez čakania na ďalšiu návštevu.',
+    },
+  },
+  {
     date: '2026-12-19',
     title: { en: 'Zooming no longer shifts the layout', sk: 'Priblíženie už neposúva rozloženie' },
     description: {

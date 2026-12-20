@@ -290,3 +290,11 @@ test('spacing is fluid across zoom levels, with no breakpoint steps', () => {
   assert.ok(css.includes('--toolbar-control-size: clamp(24px,'));
   assert.ok(css.includes('padding: var(--toolbar-pad-top) var(--pad-x) var(--pad-x);'));
 });
+
+test('a new week column is appended when today falls past the painted calendar', () => {
+  const app = read('src/scripts/app.ts');
+  // Sunday rollover: the painted calendar ends at Saturday with a complete
+  // final column, so today needs a new column, not just trailing padding.
+  assert.ok(app.includes('while (today > lastCellDate && appendedWeeks < 2)'));
+  assert.ok(app.includes("main.style.setProperty('--weeks', String(weeks + appendedWeeks))"));
+});

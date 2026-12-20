@@ -673,12 +673,38 @@ function updateContribDayVisibility() {
   tomorrow.setDate(tomorrow.getDate() + 1);
 
   document.querySelectorAll<HTMLElement>('.rd-contrib-grid').forEach((grid) => {
-    const cells = Array.from(grid.querySelectorAll<HTMLElement>('.rd-contrib-cell'));
+    let cells = Array.from(grid.querySelectorAll<HTMLElement>('.rd-contrib-cell'));
     const lastDateIndex = cells.findLastIndex((cell) => cell.dataset.date);
     if (lastDateIndex === -1) return;
 
     // Trailing padding follows the last supplied date, which can be older than today.
     const lastDate = new Date(`${cells[lastDateIndex].dataset.date}T00:00:00`);
+
+    // On a Sunday the painted calendar can end at Saturday with a complete
+    // final column, so today has no cell at all and the new week is missing
+    // until the refreshed shape is painted on the next load. Append the
+    // missing week column(s) up front; the loop below promotes today to a
+    // clickable zero day, and the background refresh then matches the new
+    // shape and swaps the real numbers in. Capped at two weeks so a very
+    // stale build does not grow a long tail of invented empty weeks.
+    const lastCellDate = new Date(lastDate);
+    lastCellDate.setDate(lastCellDate.getDate() + cells.length - 1 - lastDateIndex);
+    let appendedWeeks = 0;
+    while (today > lastCellDate && appendedWeeks < 2) {
+      for (let i = 0; i < 7; i++) {
+        const cell = document.createElement('span');
+        paintContributionCell(cell, null);
+        grid.appendChild(cell);
+      }
+      lastCellDate.setDate(lastCellDate.getDate() + 7);
+      appendedWeeks++;
+    }
+    if (appendedWeeks > 0) {
+      const main = grid.parentElement;
+      const weeks = Number(main?.style.getPropertyValue('--weeks'));
+      if (main && Number.isFinite(weeks)) main.style.setProperty('--weeks', String(weeks + appendedWeeks));
+      cells = Array.from(grid.querySelectorAll<HTMLElement>('.rd-contrib-cell'));
+    }
     cells.forEach((cell, index) => {
       let date = cell.dataset.date ? new Date(`${cell.dataset.date}T00:00:00`) : undefined;
       if (!date && index > lastDateIndex) {
