@@ -19,6 +19,7 @@ interface OgPage {
 const PAGES: OgPage[] = [
   { slug: 'index', title: SITE.name, subtitle: UI.en.tagline },
   { slug: 'projects', title: UI.en.projectsTitle, subtitle: 'browser extensions, userscripts, and web tools', crumb: UI.en.crumbProjects },
+  { slug: 'games', title: UI.en.gamesTitle, subtitle: 'small browser games, playable anywhere', crumb: UI.en.crumbGames },
   { slug: 'links', title: UI.en.linksTitle, subtitle: UI.en.linksMeta, crumb: UI.en.crumbLinks },
   { slug: 'website', title: UI.en.websiteTitle, subtitle: 'Changelog and past designs', crumb: UI.en.crumbWebsite },
   { slug: 'extras', title: UI.en.extrasTitle, subtitle: 'Experimental settings for this site', crumb: UI.en.crumbExtras },

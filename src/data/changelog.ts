@@ -28,6 +28,14 @@ export function changelogExcerpt(description: LocalizedText): LocalizedText {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-25',
+    title: { en: 'New games page', sk: 'Nová stránka s hrami' },
+    description: {
+      en: 'Browser games now have their own page here, listing every game with a link to play it right away.',
+      sk: 'Hry pre prehliadač majú teraz vlastnú stránku so zoznamom všetkých hier a odkazom na okamžité hranie.',
+    },
+  },
+  {
     date: '2026-12-20',
     title: { en: 'New week shows in the graph right away', sk: 'Nový týždeň sa v grafe ukáže hneď' },
     description: {

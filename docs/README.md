@@ -17,6 +17,7 @@ Documentation for [yungsamd17.github.io](https://yungsamd17.github.io) - Sam's p
 - [Scroll Behavior](#scroll-behavior)
 - [Contribution Graph](#contribution-graph)
 - [GitHub Stars on /projects](#github-stars-on-projects)
+- [Games Page](#games-page)
 - [My Website and Changelog](#my-website-and-changelog)
 - [Adding a New Language](#adding-a-new-language)
 - [404 Page](#404-page)
@@ -88,6 +89,7 @@ yungsamd17.github.io/
 │   ├── pages/
 │   │   ├── index.astro         # Home
 │   │   ├── projects.astro      # Build-time GitHub stars via API
+│   │   ├── games.astro         # Runtime games.json manifest from the play repo
 │   │   ├── links.astro         # Link-in-bio page (+ copy-email button)
 │   │   ├── extras.astro        # Experimental options (excluded from sitemap)
 │   │   ├── 404.astro
@@ -214,7 +216,7 @@ The theme switch transition is picked separately, with an accessible radio group
 
 ## Toolbar
 
-On Home, click the handle to open the page picker. On another page, click the current page name. The handle links back to Home. The picker includes home, projects, links, website and extras. Register new main pages in `SITE_PAGES` in `src/data/site.ts`.
+On Home, click the handle to open the page picker. On another page, click the current page name. The handle links back to Home. The picker includes home, projects, games, links, website and extras. Register new main pages in `SITE_PAGES` in `src/data/site.ts`.
 
 The breadcrumb, Theme and Language menus share one set of hover, press and open states. The page menu highlights the current route, the Theme menu highlights the chosen mode, and the Language menu highlights the active language. Use the arrow keys to move through an open menu, Enter or Space to choose, or Escape to return focus to the trigger.
 
@@ -279,6 +281,22 @@ Manual theme/language changes confirm themselves with a solid, card-rounded toas
 - `data-toast="off"` (the "Hide snack bar" option) suppresses the toast element entirely
 
 ---
+
+## Games Page
+
+`/games/` lists the browser games from the
+[yungsamd17/play](https://github.com/yungsamd17/play) repo. The page itself
+is a normal site page (toolbar, theme, language, page glow and view
+transitions all come from the shared layout); only the list is external.
+`initGames()` in `app.ts` fetches
+`https://yungsamd17.github.io/play/games.json` at runtime, paints the last
+cached manifest from `localStorage['games-cache']` first, and clones the
+`ProjectCard` template in `games.astro` for each game, so a game pushed to
+the play repo appears here without a website rebuild. Manifest strings are
+filled with `textContent`, and icons render only allowlisted `path`/`circle`
+SVG shapes from the manifest's structured icon data. Game descriptions in
+the manifest are English in both language modes; the page chrome is
+localized through `src/i18n/ui.ts` like every other page.
 
 ## Links Page: Copy Username or Email
 

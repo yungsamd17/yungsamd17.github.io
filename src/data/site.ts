@@ -14,6 +14,7 @@ export const SITE = {
 export const SITE_PAGES: ReadonlyArray<{ href: string; label: UIKey }> = [
   { href: '/', label: 'navHome' },
   { href: '/projects/', label: 'crumbProjects' },
+  { href: '/games/', label: 'crumbGames' },
   { href: '/links/', label: 'crumbLinks' },
   { href: '/website/', label: 'crumbWebsite' },
   { href: '/extras/', label: 'crumbExtras' },

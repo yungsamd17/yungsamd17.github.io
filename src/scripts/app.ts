@@ -1179,6 +1179,177 @@ async function initProjectStars() {
   );
 }
 
+/* ── games page: manifest from the play repo ──
+   The listing fetches games.json at runtime so a new game pushed to the
+   play repo appears here without a website rebuild. The last manifest is
+   cached and painted first (like the contribution graph), then refreshed.
+   Cards are clones of the ProjectCard template in games.astro, filled with
+   textContent and allowlisted SVG shapes only — manifest strings are never
+   injected as HTML. */
+const GAMES_MANIFEST_URL = 'https://yungsamd17.github.io/play/games.json';
+const GAMES_CACHE_KEY = 'games-cache';
+
+interface GameIconShape {
+  kind: 'path' | 'circle';
+  d?: string;
+  cx?: number;
+  cy?: number;
+  r?: number;
+  fill?: string;
+}
+
+interface GameEntry {
+  slug: string;
+  title: string;
+  description: string;
+  tags: string[];
+  accent: string;
+  accent2?: string;
+  iconBg?: string;
+  icon?: { viewBox?: string; shapes?: GameIconShape[] };
+  playUrl: string;
+  sourceUrl: string;
+}
+
+const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
+
+function validGame(game: unknown): game is GameEntry {
+  if (!game || typeof game !== 'object') return false;
+  const g = game as Record<string, unknown>;
+  return (
+    typeof g.slug === 'string' && /^[a-z0-9][a-z0-9-]*$/.test(g.slug) &&
+    typeof g.title === 'string' && g.title.length > 0 &&
+    typeof g.description === 'string' &&
+    Array.isArray(g.tags) && g.tags.every((tag) => typeof tag === 'string') &&
+    typeof g.accent === 'string' && HEX_COLOR.test(g.accent) &&
+    typeof g.playUrl === 'string' && g.playUrl.startsWith('https://yungsamd17.github.io/play/') &&
+    typeof g.sourceUrl === 'string' && g.sourceUrl.startsWith('https://github.com/yungsamd17/play/')
+  );
+}
+
+function gameIcon(game: GameEntry): Node {
+  const shapes = game.icon?.shapes;
+  if (Array.isArray(shapes) && shapes.length) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'game-icon');
+    svg.setAttribute('viewBox', /^[0-9. -]+$/.test(game.icon?.viewBox ?? '') ? game.icon!.viewBox! : '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    const fillFor = (fill?: string) =>
+      fill === 'accent' ? game.accent
+      : fill === 'accent2' && game.accent2 && HEX_COLOR.test(game.accent2) ? game.accent2
+      : fill === 'bg' ? 'var(--bg)'
+      : fill && HEX_COLOR.test(fill) ? fill
+      : game.accent;
+    for (const shape of shapes) {
+      if (shape.kind === 'path' && typeof shape.d === 'string' && /^[0-9a-zA-Z .,+-]+$/.test(shape.d)) {
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', shape.d);
+        path.setAttribute('fill', fillFor(shape.fill));
+        svg.appendChild(path);
+      } else if (
+        shape.kind === 'circle' &&
+        [shape.cx, shape.cy, shape.r].every((n) => typeof n === 'number' && Number.isFinite(n))
+      ) {
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', String(shape.cx));
+        circle.setAttribute('cy', String(shape.cy));
+        circle.setAttribute('r', String(shape.r));
+        circle.setAttribute('fill', fillFor(shape.fill));
+        svg.appendChild(circle);
+      }
+    }
+    if (svg.childNodes.length) return svg;
+  }
+  const mono = document.createElement('span');
+  mono.className = 'proj-mono';
+  mono.textContent = game.title.charAt(0);
+  return mono;
+}
+
+function renderGames(games: GameEntry[]) {
+  const grid = document.querySelector<HTMLElement>('[data-games-grid]');
+  const template = document.querySelector<HTMLTemplateElement>('[data-game-card-template]');
+  const count = document.querySelector<HTMLElement>('[data-games-count]');
+  const error = document.querySelector<HTMLElement>('[data-games-error]');
+  if (!grid || !template) return;
+  if (count) count.textContent = String(games.length);
+  if (error) error.hidden = games.length > 0;
+  const cards = games.map((game) => {
+    const card = (template.content.firstElementChild as HTMLElement).cloneNode(true) as HTMLElement;
+    card.style.setProperty('--accent', game.accent);
+    if (game.iconBg && HEX_COLOR.test(game.iconBg)) card.style.setProperty('--icon-bg', game.iconBg);
+    else card.style.removeProperty('--icon-bg');
+    const playPath = new URL(game.playUrl).pathname;
+    const overlay = card.querySelector<HTMLAnchorElement>('.proj-overlay');
+    if (overlay) {
+      overlay.href = playPath;
+      overlay.setAttribute('aria-label', game.title);
+    }
+    const iconWrap = card.querySelector<HTMLElement>('.proj-icon-wrap');
+    if (iconWrap) iconWrap.replaceChildren(gameIcon(game));
+    const title = card.querySelector<HTMLElement>('.proj-title');
+    if (title) title.textContent = game.title;
+    const links = card.querySelectorAll<HTMLAnchorElement>('.proj-link');
+    if (links[0]) links[0].href = playPath;
+    if (links[1]) links[1].href = game.sourceUrl;
+    // Manifest descriptions are English; both language slots show the same
+    // text so the language toggle never blanks the card.
+    card.querySelectorAll<HTMLElement>('.proj-desc span').forEach((span) => {
+      span.textContent = game.description;
+    });
+    const meta = card.querySelector<HTMLElement>('.proj-meta');
+    if (meta) {
+      meta.replaceChildren(
+        ...game.tags.map((tag) => {
+          const chip = document.createElement('span');
+          chip.className = 'proj-lang';
+          chip.textContent = tag;
+          return chip;
+        })
+      );
+    }
+    return card;
+  });
+  grid.replaceChildren(...cards);
+}
+
+function parseGamesManifest(data: unknown): GameEntry[] | null {
+  if (!data || typeof data !== 'object') return null;
+  const games = (data as Record<string, unknown>).games;
+  if (!Array.isArray(games)) return null;
+  const valid = games.filter(validGame);
+  return valid.length ? valid : null;
+}
+
+async function initGames() {
+  const grid = document.querySelector<HTMLElement>('[data-games-grid]');
+  if (!grid) return;
+  let painted = false;
+  try {
+    const cached = parseGamesManifest(JSON.parse(getStorage(GAMES_CACHE_KEY) ?? 'null'));
+    if (cached) {
+      renderGames(cached);
+      painted = true;
+    }
+  } catch {}
+  try {
+    const res = await fetch(GAMES_MANIFEST_URL, { cache: 'no-cache' });
+    if (!res.ok) throw new Error(String(res.status));
+    const data: unknown = await res.json();
+    const games = parseGamesManifest(data);
+    if (!games) throw new Error('invalid manifest');
+    setStorage(GAMES_CACHE_KEY, JSON.stringify(data));
+    renderGames(games);
+  } catch {
+    if (!painted) {
+      grid.replaceChildren();
+      const error = document.querySelector<HTMLElement>('[data-games-error]');
+      if (error) error.hidden = false;
+    }
+  }
+}
+
 function initHistoryBack() {
   const button = document.querySelector<HTMLButtonElement>('[data-history-back]');
   if (!button || history.length < 2) return;
@@ -1228,6 +1399,7 @@ function initPage() {
   initContributions();
   initContributionTooltip();
   void initProjectStars();
+  void initGames();
 }
 
 document.addEventListener('astro:before-swap', (event) => {

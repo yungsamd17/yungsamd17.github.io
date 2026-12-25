@@ -1,0 +1,69 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { SITE } from '../data/site';
+import { t } from '../i18n/ui';
+
+// The game list itself lives in the play repo as a games.json manifest.
+// app.ts fetches it at runtime (with a localStorage cache paint, like the
+// contribution graph), so a new game pushed there appears here without a
+// website rebuild. Cards are clones of the ProjectCard template below, so
+// they use the exact same markup and styling as the projects page.
+const templateProject = {
+  title: 'Game',
+  desc: { en: '', sk: '' },
+  site: '/play/',
+  repo: 'yungsamd17/play',
+  accent: '#ff3355',
+  langs: [] as string[],
+};
+---
+
+<BaseLayout title={`${t('gamesTitle')} | ${SITE.title}`} description={t('gamesIntro')}>
+  <header class="proj-hero">
+    <h1>
+      <span data-lang="en">{t('gamesTitle')}</span>
+      <span data-lang="sk">{t('gamesTitle', 'sk')}</span>
+    </h1>
+    <p class="proj-hero-desc">
+      <span data-lang="en">{t('gamesIntro')}</span>
+      <span data-lang="sk">{t('gamesIntro', 'sk')}</span>
+    </p>
+  </header>
+
+  <section class="proj-section" aria-labelledby="games-heading">
+    <h2 class="rd-head" id="games-heading">
+      <span class="rd-head-text">
+        <span data-lang="en">{t('crumbGames')}</span>
+        <span data-lang="sk">{t('crumbGames', 'sk')}</span>
+        <span class="rd-head-sep" aria-hidden="true">/</span>
+        <span class="rd-head-total" data-games-count>–</span>
+      </span>
+      <a class="rd-head-link" href="https://github.com/yungsamd17/play" target="_blank" rel="noopener">
+        <Icon name="github" size={11} />
+        <span data-lang="en">{t('gamesSource')}</span>
+        <span data-lang="sk">{t('gamesSource', 'sk')}</span>
+        <Icon name="arrow-up-right" size={10} />
+      </a>
+    </h2>
+    <div class="proj-grid" data-games-grid aria-live="polite">
+      <div class="proj-item games-skeleton" aria-hidden="true">
+        <div class="proj-icon-wrap"></div>
+        <div class="proj-content">
+          <span class="games-skeleton-bar games-skeleton-title"></span>
+          <span class="games-skeleton-bar games-skeleton-desc"></span>
+          <span class="games-skeleton-bar games-skeleton-tags"></span>
+        </div>
+      </div>
+    </div>
+    <p class="games-error" data-games-error hidden>
+      <span data-lang="en">{t('gamesError')}</span>
+      <span data-lang="sk">{t('gamesError', 'sk')}</span>
+    </p>
+  </section>
+
+  <template data-game-card-template>
+    <ProjectCard project={templateProject} siteLabel="gamesPlay" />
+  </template>
+</BaseLayout>
