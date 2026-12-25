@@ -29,6 +29,14 @@ export function changelogExcerpt(description: LocalizedText): LocalizedText {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-25',
+    title: { en: 'Games joined the projects page', sk: 'Hry pribudli na stránku projektov' },
+    description: {
+      en: 'The projects page now lists my browser games too, above UserScripts. Koda and s17 Labs icons redrawn as vectors.',
+      sk: 'Stránka projektov teraz uvádza aj moje hry do prehliadača, nad UserScripts. Ikony Koda a s17 Labs prekreslené ako vektory.',
+    },
+  },
+  {
+    date: '2026-12-25',
     title: { en: 'New games page', sk: 'Nová stránka s hrami' },
     description: {
       en: 'Browser games now have their own page here, listing every game with a link to play it right away.',

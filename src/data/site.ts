@@ -145,6 +145,18 @@ export const PROJECTS: Project[] = [
     langs: ['JS', 'Extension', 'Chrome'],
   },
   {
+    title: 'Games',
+    icon: '/projects/games.svg',
+    repo: 'yungsamd17/play',
+    site: '/games/',
+    accent: '#ff3355',
+    desc: {
+      en: 'Small browser games I made, playable right in the browser. No downloads, no accounts.',
+      sk: 'Malé hry do prehliadača, ktoré som vytvoril. Hraj priamo v prehliadači, bez sťahovania a účtov.',
+    },
+    langs: ['Web', 'JS', 'Games'],
+  },
+  {
     title: 'UserScripts',
     icon: '/projects/userscripts.svg',
     repo: 'yungsamd17/UserScripts',
