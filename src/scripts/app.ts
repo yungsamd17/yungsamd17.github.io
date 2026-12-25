@@ -1409,7 +1409,7 @@ document.addEventListener('astro:before-swap', (event) => {
   const toPath = event.to.pathname;
   navToPath = pageKey(toPath);
   restoreProjectsOnBack = event.navigationType === 'traverse' && event.direction === 'back'
-    && pageKey(fromPath) === '/website' && navToPath === '/projects';
+    && (pageKey(fromPath) === '/website' || pageKey(fromPath) === '/games') && navToPath === '/projects';
   // The homepage remembers its scroll position across visits.
   if (pageKey(fromPath) === '/') rememberScroll(fromPath, window.scrollY);
   clearTimeout(langSwitchTimer);

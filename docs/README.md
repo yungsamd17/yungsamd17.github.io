@@ -309,7 +309,7 @@ Copy the username from the Links page header or the email address from the Email
 Navigation scrolling is fully instant — no animated scroll-to-top and no animated scroll restore.
 
 - `history.scrollRestoration` is set to `manual` before the first paint, so the browser never restores a stale offset by itself.
-- The **homepage** remembers where it was left on the next visit using `sessionStorage['scroll-positions']`. Back from **My Website** to **Projects** restores the position of that Projects history entry. Other pages open at the top.
+- The **homepage** remembers where it was left on the next visit using `sessionStorage['scroll-positions']`. Back from **My Website** or **Games** to **Projects** restores the position of that Projects history entry. Other pages open at the top.
 - On reload the page stays hidden (`html { visibility: hidden }`) until the remembered offset is restored, with a 300ms fallback that reveals it if the script never runs — this prevents the stale-position flash on pull-to-refresh.
 
 ---
