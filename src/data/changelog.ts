@@ -28,6 +28,14 @@ export function changelogExcerpt(description: LocalizedText): LocalizedText {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-26',
+    title: { en: 'Contribution graph stays fresh', sk: 'Graf príspevkov zostáva aktuálny' },
+    description: {
+      en: 'Returning to a tab left open now refreshes today’s contributions instead of keeping the old zero.',
+      sk: 'Návrat na kartu ponechanú otvorenú teraz obnoví dnešné príspevky namiesto starej nuly.',
+    },
+  },
+  {
     date: '2026-12-25',
     title: { en: 'Games joined the projects page', sk: 'Hry pribudli na stránku projektov' },
     description: {

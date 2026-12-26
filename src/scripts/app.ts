@@ -728,9 +728,12 @@ function updateContribDayVisibility() {
   });
 }
 
+let lastContribRefresh = 0;
+
 async function refreshContributions(grid: HTMLElement, currentSig: string) {
   if (grid.dataset.contribFetching) return;
   grid.dataset.contribFetching = 'true';
+  lastContribRefresh = Date.now();
   const data = await fetchContributions(SITE.handle);
   delete grid.dataset.contribFetching;
   if (!data) return;
@@ -749,6 +752,8 @@ async function refreshContributions(grid: HTMLElement, currentSig: string) {
   applyContributions(grid, data);
 }
 
+let contribReturnListener = false;
+
 function initContributions() {
   document.querySelectorAll<HTMLElement>('[data-contrib-grid]').forEach((grid) => {
     if (grid.dataset.contribInit) return;
@@ -759,6 +764,26 @@ function initContributions() {
     void refreshContributions(grid, sig);
   });
   updateContribDayVisibility();
+
+  // A tab left open goes stale: contributions made later today, or a new
+  // day rolling over at midnight, never show until a reload. Revalidate
+  // when the visitor returns to the tab, throttled so quick tab switches
+  // do not refetch. The day-visibility pass runs first so today/tomorrow
+  // roll over even before the fresh numbers land.
+  if (!contribReturnListener) {
+    contribReturnListener = true;
+    const revalidateOnReturn = () => {
+      if (document.visibilityState !== 'visible') return;
+      if (Date.now() - lastContribRefresh < 5 * 60 * 1000) return;
+      if (!document.querySelector('[data-contrib-grid]')) return;
+      updateContribDayVisibility();
+      document.querySelectorAll<HTMLElement>('[data-contrib-grid]').forEach((grid) => {
+        void refreshContributions(grid, grid.dataset.contribSig ?? '');
+      });
+    };
+    document.addEventListener('visibilitychange', revalidateOnReturn);
+    window.addEventListener('focus', revalidateOnReturn);
+  }
 }
 
 /* One shared, viewport-anchored tooltip for the contribution graph. Being
