@@ -62,7 +62,7 @@ const starsFor = (repo?: string) => (repo ? REPOS[repo]?.stars ?? 0 : 0);
       </span>
     </h2>
     <div class="proj-grid">
-      {nowProjects.map((project) => <ProjectCard project={project} stars={starsFor(project.repo)} />)}
+      {nowProjects.map((project) => <ProjectCard project={project} stars={starsFor(project.repo)} siteLabel={project.siteLabel} />)}
     </div>
   </section>
 
@@ -74,7 +74,7 @@ const starsFor = (repo?: string) => (repo ? REPOS[repo]?.stars ?? 0 : 0);
       </span>
     </h2>
     <div class="proj-grid">
-      {pastProjects.map((project) => <ProjectCard project={project} stars={starsFor(project.repo)} />)}
+      {pastProjects.map((project) => <ProjectCard project={project} stars={starsFor(project.repo)} siteLabel={project.siteLabel} />)}
     </div>
   </section>
 

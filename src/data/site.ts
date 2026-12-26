@@ -43,6 +43,8 @@ export interface FeaturedLink {
   accent?: string;
   /** Live site URL (for projects page) */
   site?: string;
+  /** Custom label for the site link (defaults to "Site") */
+  siteLabel?: UIKey;
   /** GitHub slug (owner/repo) for star count */
   repo?: string;
   githubOrg?: boolean;
@@ -100,6 +102,8 @@ export interface Project {
   repo?: string;
   /** Live site URL → "Site" link */
   site?: string;
+  /** Custom label for the site link (defaults to "Site") */
+  siteLabel?: UIKey;
   /** Monogram text used when there is no icon (defaults to the first letter). */
   mono?: string;
   /** Override the icon tile background (defaults to a tinted accent wash). */
@@ -147,8 +151,8 @@ export const PROJECTS: Project[] = [
   {
     title: 'Games',
     icon: '/projects/games.svg',
-    repo: 'yungsamd17/play',
     site: '/games/',
+    siteLabel: 'gamesBrowse',
     accent: '#ff3355',
     desc: {
       en: 'Small browser games I made, playable right in the browser. No downloads, no accounts.',
